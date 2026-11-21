@@ -241,6 +241,8 @@
     let mapaUsuarios = {};
 
     document.addEventListener('DOMContentLoaded', () => {
+      if (!window.AdminModule || !window.AdminModule.verificarPermisosAdmin()) return;
+
       cargarEmpleados();
     });
 

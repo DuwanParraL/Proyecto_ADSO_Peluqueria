@@ -99,6 +99,8 @@
   <script src="../JavaScript/admin.js"></script>
   <script>
     document.addEventListener('DOMContentLoaded', () => {
+      if (!window.AdminModule || !window.AdminModule.verificarPermisosAdmin()) return;
+
       const sesion = window.obtenerUsuarioSesion ? window.obtenerUsuarioSesion() : null;
       if (sesion) {
         const badge = document.getElementById('admin-user-display');

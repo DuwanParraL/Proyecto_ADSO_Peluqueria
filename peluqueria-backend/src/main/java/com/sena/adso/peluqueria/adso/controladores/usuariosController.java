@@ -58,9 +58,14 @@ public class usuariosController {
 
     
     @PutMapping("/{id}")
-    public ResponseEntity<?> actualizarEntidad(@RequestBody UsuariosEntity entity){
+    public ResponseEntity<?> actualizarEntidad(@PathVariable(value= "id") Integer id, @RequestBody UsuariosEntity entity){
+        entity.setId(id);
+        UsuariosEntity actualizado = servicio.update(entity);
 
-        return ResponseEntity.ok(servicio.update(entity));
+        if (actualizado == null)
+            return ResponseEntity.notFound().build();
+
+        return ResponseEntity.ok(actualizado);
     }
 
     

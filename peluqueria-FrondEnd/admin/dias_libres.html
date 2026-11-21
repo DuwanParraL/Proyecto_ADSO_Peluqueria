@@ -140,6 +140,8 @@
     let listaEmpleados = [];
 
     document.addEventListener('DOMContentLoaded', () => {
+      if (!window.AdminModule || !window.AdminModule.verificarPermisosAdmin()) return;
+
       cargarDiasLibres();
       const inputFecha = document.getElementById('diaFecha');
       if (inputFecha) {

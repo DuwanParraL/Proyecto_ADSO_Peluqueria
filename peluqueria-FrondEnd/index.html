@@ -874,12 +874,18 @@
       const nombre = inputNombre.value.trim();
       const celular = inputCelular.value.trim();
 
-      // Obtener ID del usuario activo si existe
-      let idCliente = 1;
+      // Toda cita debe quedar asociada a un usuario real autenticado
       const sesion = window.obtenerUsuarioSesion ? window.obtenerUsuarioSesion() : null;
-      if (sesion && sesion.idUsuario) {
-        idCliente = sesion.idUsuario;
+      if (!sesion || !sesion.idUsuario) {
+        alert('Debes iniciar sesión para agendar una cita.');
+        if (typeof openModal === 'function') {
+          openModal('modal-login');
+        } else {
+          window.location.href = './login.html';
+        }
+        return;
       }
+      const idCliente = sesion.idUsuario;
 
       const citaPayload = {
         idCliente: idCliente,

@@ -2,7 +2,6 @@ package com.sena.adso.peluqueria.adso.controladores;
 
 import java.util.HashMap;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Optional;
 
 import org.springframework.http.HttpStatus;
@@ -18,6 +17,7 @@ import com.sena.adso.peluqueria.adso.entidades.UsuariosEntity;
 import com.sena.adso.peluqueria.adso.repositorios.EmpleadosRepository;
 import com.sena.adso.peluqueria.adso.repositorios.RolesRepository;
 import com.sena.adso.peluqueria.adso.repositorios.UsuariosRepository;
+import com.sena.adso.peluqueria.adso.servicios.PasswordService;
 
 @RestController
 @RequestMapping("/api/auth")
@@ -26,13 +26,16 @@ public class AuthController {
     private final UsuariosRepository usuariosRepository;
     private final RolesRepository rolesRepository;
     private final EmpleadosRepository empleadosRepository;
+    private final PasswordService passwordService;
 
     public AuthController(UsuariosRepository usuariosRepository,
                            RolesRepository rolesRepository,
-                           EmpleadosRepository empleadosRepository) {
+                           EmpleadosRepository empleadosRepository,
+                           PasswordService passwordService) {
         this.usuariosRepository = usuariosRepository;
         this.rolesRepository = rolesRepository;
         this.empleadosRepository = empleadosRepository;
+        this.passwordService = passwordService;
     }
 
     @PostMapping("/login")
@@ -46,12 +49,18 @@ public class AuthController {
 
         Optional<UsuariosEntity> usuarioOpt = usuariosRepository.findByUserOrCorreo(usuarioOCorreo.trim());
 
-        if (usuarioOpt.isEmpty() || !Objects.equals(usuarioOpt.get().getPassword(), password)) {
+        if (usuarioOpt.isEmpty() || !passwordService.matches(password, usuarioOpt.get().getPassword())) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                     .body(Map.of("mensaje", "Usuario o contraseña incorrectos"));
         }
 
         UsuariosEntity usuario = usuarioOpt.get();
+
+        // Migra automáticamente las contraseñas antiguas en texto plano.
+        if (!passwordService.isHashed(usuario.getPassword())) {
+            usuario.setPassword(passwordService.hash(password));
+            usuariosRepository.save(usuario);
+        }
 
  
         String nombreRol = "CLIENTE";

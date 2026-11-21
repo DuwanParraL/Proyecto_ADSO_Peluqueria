@@ -191,10 +191,12 @@
       alertBox.className = 'alert d-none py-2 small';
 
       const sesion = window.obtenerUsuarioSesion ? window.obtenerUsuarioSesion() : null;
-      let idCliente = 1; // Por defecto o usuario autenticado
-      if (sesion && sesion.idUsuario) {
-        idCliente = sesion.idUsuario;
+      if (!sesion || !sesion.idUsuario) {
+        alert('Debes iniciar sesión para agendar una cita.');
+        window.location.href = '../login.html';
+        return;
       }
+      const idCliente = sesion.idUsuario;
 
       const idEmpleado = parseInt(document.getElementById('selectBarbero').value, 10);
       const idServicio = parseInt(document.getElementById('selectServicio').value, 10);

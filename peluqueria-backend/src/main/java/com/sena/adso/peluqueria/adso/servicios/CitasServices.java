@@ -12,21 +12,30 @@ import com.sena.adso.peluqueria.adso.entidades.CitasEntity;
 import com.sena.adso.peluqueria.adso.entidades.EmpleadosEntity;
 import com.sena.adso.peluqueria.adso.repositorios.CitasRepository;
 import com.sena.adso.peluqueria.adso.repositorios.DiasLibreRepository;
+import com.sena.adso.peluqueria.adso.repositorios.ServiciosRepository;
+import com.sena.adso.peluqueria.adso.repositorios.UsuariosRepository;
 
 
 @Service 
 
 public class CitasServices {
     private final EmpleadosRepository empleadosRepository;
+    private final UsuariosRepository usuariosRepository;
+    private final ServiciosRepository serviciosRepository;
 
     private final CitasRepository repository;
     private final DiasLibreRepository diasLibreRepository;
 
-    public CitasServices(CitasRepository repository, DiasLibreRepository diasLibreRepository, EmpleadosServices empleadosServices, EmpleadosRepository empleadosRepository) {
+    public CitasServices(CitasRepository repository,
+                         DiasLibreRepository diasLibreRepository,
+                         EmpleadosRepository empleadosRepository,
+                         UsuariosRepository usuariosRepository,
+                         ServiciosRepository serviciosRepository) {
         this.repository = repository;
         this.diasLibreRepository = diasLibreRepository;
-
         this.empleadosRepository = empleadosRepository;
+        this.usuariosRepository = usuariosRepository;
+        this.serviciosRepository = serviciosRepository;
     }
 
     public List<CitasEntity> getALL() {
@@ -56,24 +65,43 @@ public class CitasServices {
     }
 
     public String validarDisponibilidadPeluquero(CitasEntity entity) {
+        if (entity == null || entity.getIdCliente() == null || entity.getIdEmpleado() == null
+                || entity.getIdServicio() == null || entity.getFecha() == null || entity.getHora() == null) {
+            return "Debe indicar cliente, barbero, servicio, fecha y hora para la cita.";
+        }
+
+        if (!usuariosRepository.existsById(entity.getIdCliente())) {
+            return "El cliente seleccionado no existe.";
+        }
+
+        if (!serviciosRepository.existsById(entity.getIdServicio())) {
+            return "El servicio seleccionado no existe.";
+        }
+
+        Optional<EmpleadosEntity> empleadoOpt = empleadosRepository.findById(entity.getIdEmpleado());
+        if (empleadoOpt.isEmpty()) {
+            return "El barbero seleccionado no existe.";
+        }
+
         if (diasLibreRepository.tienenDiasAprobados(entity.getIdEmpleado(), entity.getFecha())) {
             return "El barbero seleccionado tiene día libre en la fecha indicada.";
         }
-        Optional<EmpleadosEntity> empleadoOpt = empleadosRepository.findById(entity.getIdEmpleado());
-            if (empleadoOpt.isPresent()){
-                EmpleadosEntity empleado = empleadoOpt.get();
-               if (!Boolean.TRUE.equals(empleado.getActivo())) {
-                return "El barbero seleccionado no está activo.";
+
+        EmpleadosEntity empleado = empleadoOpt.get();
+        if (!Boolean.TRUE.equals(empleado.getActivo())) {
+            return "El barbero seleccionado no está activo.";
         }
-                if (entity.getHora().isBefore(empleado.getHoraEntrada()) || entity.getHora().isAfter(empleado.getHoraSalida())){
-                    return  "El barbero no esta disponible en el horario seleccionado. Su horario de trabajo es de " + empleado.getHoraEntrada() + " a " + empleado.getHoraSalida() + "."; 
-                }
-            }
-            if (repository.existeTurnoOcupado(entity.getIdEmpleado(), entity.getFecha(), entity.getHora())){
-                return "El barbero seleccionado ya tiene una cita en la fecha y hora indicada.";
-            } 
-            return null;
-            }
+
+        if (entity.getHora().isBefore(empleado.getHoraEntrada()) || entity.getHora().isAfter(empleado.getHoraSalida())) {
+            return "El barbero no esta disponible en el horario seleccionado. Su horario de trabajo es de " + empleado.getHoraEntrada() + " a " + empleado.getHoraSalida() + ".";
+        }
+
+        if (repository.existeTurnoOcupado(entity.getIdEmpleado(), entity.getFecha(), entity.getHora())) {
+            return "El barbero seleccionado ya tiene una cita en la fecha y hora indicada.";
+        }
+
+        return null;
+    }
 
     
     public CitasEntity save(CitasEntity entity) {

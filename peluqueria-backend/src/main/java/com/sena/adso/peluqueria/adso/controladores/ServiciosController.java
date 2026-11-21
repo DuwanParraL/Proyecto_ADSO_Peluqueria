@@ -61,10 +61,10 @@ public class ServiciosController {
     }
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable Integer id) {
-        servicios.delete(id);
         if (servicios.getById(id).isEmpty()) {
             return ResponseEntity.notFound().build();
         }
+        servicios.delete(id);
         return ResponseEntity.noContent().build();
     }
     
