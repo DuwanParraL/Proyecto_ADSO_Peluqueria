@@ -15,10 +15,16 @@ public interface UsuariosRepository  extends JpaRepository<UsuariosEntity, Integ
     
   List<UsuariosEntity> findByNombreLike(String nombre);
 
-  @Query ("SELECT u FROM UsuariosEntity u WHERE u.user = :credencial OR u.correo = :credencial")
+  @Query("SELECT u FROM UsuariosEntity u WHERE LOWER(u.user) = LOWER(:credencial) OR LOWER(u.correo) = LOWER(:credencial)")
   Optional<UsuariosEntity> findByUserOrCorreo(@Param("credencial") String credencial);
 
-  @Query( "SELECT u FROM UsuariosEntity u WHERE u.id_roles = :id_roles")
+  @Query("SELECT u FROM UsuariosEntity u WHERE LOWER(u.user) = LOWER(:user)")
+  Optional<UsuariosEntity> findByUserIgnoreCase(@Param("user") String user);
+
+  @Query("SELECT u FROM UsuariosEntity u WHERE LOWER(u.correo) = LOWER(:correo)")
+  Optional<UsuariosEntity> findByCorreoIgnoreCase(@Param("correo") String correo);
+
+  @Query("SELECT u FROM UsuariosEntity u WHERE u.id_roles = :id_roles")
   List<UsuariosEntity> findByIdRoles(@Param("id_roles") Integer id_roles);
  
   

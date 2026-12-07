@@ -42,7 +42,7 @@
     <div class="glass-box mx-auto" style="max-width: 720px;">
       <div class="text-center mb-4">
         <h2 class="section-header-title mb-2">Agendar Cita</h2>
-        <p class="text-muted">Reserva tu turno en línea con confirmación inmediata en el sistema</p>
+        <p class="text-muted">Selecciona primero el servicio y elige entre los empleados que lo realizan</p>
       </div>
 
       <div id="agendar-alert" class="alert d-none py-2 small" role="alert"></div>
@@ -50,27 +50,19 @@
       <form id="formAgendarCliente">
         <div class="row g-3">
           <div class="col-12 col-md-6">
-            <label class="form-label text-warning small fw-bold">1. Barbero / Especialista</label>
-            <select id="selectBarbero" class="form-control-dark" required>
-              <option value="1">Andrés Morales (Barbero Máster)</option>
-              <option value="2">Mateo Restrepo (Estilista Capilar)</option>
-              <option value="3">Sebastián Castro (Diseñador Facial)</option>
+            <label class="form-label text-warning small fw-bold">1. Seleccionar Servicio</label>
+            <input type="text" id="buscarServicioAgendar" class="form-control-dark mb-2 py-2" placeholder="Filtrar servicio por nombre o categoría...">
+            <select id="selectServicio" class="form-control-dark" required>
+              <option value="">-- Selecciona un servicio --</option>
             </select>
           </div>
 
           <div class="col-12 col-md-6">
-            <label class="form-label text-warning small fw-bold">2. Servicio</label>
-            <select id="selectServicio" class="form-control-dark" required>
-              <option value="1">Corte Clásico + Barba ($29.750)</option>
-              <option value="2">Fade / Degradado ($22.000)</option>
-              <option value="3">Rapado Uniforme ($18.000)</option>
-              <option value="4">Corte Niño ($20.000)</option>
-              <option value="5">Perfilado Barba Spa ($18.000)</option>
-              <option value="6">Diseño de Cejas ($12.000)</option>
-              <option value="7">Facial Vapor de Ozono ($35.000)</option>
-              <option value="8">Alisado Capilar Keratina ($57.000)</option>
-              <option value="9">Camuflaje Canas ($45.000)</option>
+            <label class="form-label text-warning small fw-bold">2. Seleccionar Empleado</label>
+            <select id="selectBarbero" class="form-control-dark" required disabled>
+              <option value="">Primero selecciona un servicio</option>
             </select>
+            <small id="empleado-disponibilidad-msg" class="text-warning d-none mt-1"></small>
           </div>
 
           <div class="col-12 col-md-6">
@@ -78,17 +70,13 @@
             <input type="date" id="fechaTurno" class="form-control-dark" required>
           </div>
 
-          <div class="col-12 col-md-6">
-            <label class="form-label text-warning small fw-bold">4. Hora</label>
-            <select id="horaTurno" class="form-control-dark" required>
-              <option value="09:00:00">09:00 AM</option>
-              <option value="10:00:00">10:00 AM</option>
-              <option value="11:30:00">11:30 AM</option>
-              <option value="14:00:00">02:00 PM</option>
-              <option value="15:30:00">03:30 PM</option>
-              <option value="17:00:00">05:00 PM</option>
-              <option value="18:30:00">06:30 PM</option>
-            </select>
+          <div class="col-12">
+            <label class="form-label text-warning small fw-bold">4. Horario disponible</label>
+            <input type="hidden" id="horaTurno" value="">
+            <div id="agendar-horario-info" class="small text-muted mb-2 d-none"></div>
+            <div id="agendar-horarios-container" class="p-3 rounded border border-secondary bg-dark">
+              <small class="text-muted">Selecciona servicio, empleado y fecha para ver los horarios disponibles.</small>
+            </div>
           </div>
 
           <div class="col-12">
@@ -97,7 +85,7 @@
           </div>
 
           <div class="col-12 mt-4 text-center">
-            <button type="submit" id="btnConfirmarTurno" class="btn-gold w-100 py-3 fs-5">
+            <button type="submit" id="btnConfirmarTurno" class="btn-gold w-100 py-3 fs-5" disabled>
               <i class="bi bi-calendar-check-fill me-2"></i> Confirmar Cita
             </button>
           </div>
@@ -110,75 +98,258 @@
   <script src="../JavaScript/api.js"></script>
   <script src="../JavaScript/auth.js"></script>
   <script>
+    let serviciosActivosCache = [];
+    let disponibilidadReqSeq = 0;
+
+    function limpiarHorariosAgendar(mensaje = 'Selecciona servicio, empleado y fecha para ver los horarios disponibles.') {
+      const inputHora = document.getElementById('horaTurno');
+      const infoEl = document.getElementById('agendar-horario-info');
+      const contEl = document.getElementById('agendar-horarios-container');
+      const btn = document.getElementById('btnConfirmarTurno');
+
+      if (inputHora) inputHora.value = '';
+      if (infoEl) {
+        infoEl.className = 'small text-muted mb-2 d-none';
+        infoEl.textContent = '';
+      }
+      if (contEl) {
+        contEl.innerHTML = `<small class="text-muted">${mensaje}</small>`;
+      }
+      if (btn) btn.disabled = true;
+    }
+
+    async function cargarDisponibilidadAgendar() {
+      const idServicio = document.getElementById('selectServicio')?.value;
+      const idEmpleado = document.getElementById('selectBarbero')?.value;
+      const fecha = document.getElementById('fechaTurno')?.value;
+      const inputHora = document.getElementById('horaTurno');
+      const infoEl = document.getElementById('agendar-horario-info');
+      const contEl = document.getElementById('agendar-horarios-container');
+      const btn = document.getElementById('btnConfirmarTurno');
+
+      if (inputHora) inputHora.value = '';
+      if (btn) btn.disabled = true;
+
+      if (!idServicio || !idEmpleado || !fecha) {
+        limpiarHorariosAgendar();
+        return;
+      }
+
+      const reqId = ++disponibilidadReqSeq;
+      if (infoEl) infoEl.className = 'small text-muted mb-2 d-none';
+      if (contEl) {
+        contEl.innerHTML = '<small class="text-warning"><span class="spinner-border spinner-border-sm me-2"></span>Consultando horarios disponibles...</small>';
+      }
+
+      try {
+        const resp = await window.UrbanLookAPI.obtenerDisponibilidadCitas(idEmpleado, fecha, idServicio);
+        if (reqId !== disponibilidadReqSeq) return;
+
+        if (infoEl && resp && resp.horaEntrada && resp.horaSalida) {
+          const almIni = resp.horaAlmuerzoInicio || '12:00';
+          const almFin = resp.horaAlmuerzoFin || '13:00';
+          const dur = resp.duracionMinutos || 30;
+          infoEl.textContent = `Horario laboral: ${resp.horaEntrada} - ${resp.horaSalida} · Almuerzo: ${almIni} - ${almFin} · Duración estimada: ${dur} min`;
+          infoEl.className = 'small text-muted mb-2 d-block';
+        }
+
+        window.UrbanLookHorariosUI.renderizarBloques('agendar-horarios-container', resp, {
+          onSeleccionar: (bloque) => {
+            if (inputHora && bloque && bloque.horaInicio) {
+              inputHora.value = bloque.horaInicio.length === 5 ? `${bloque.horaInicio}:00` : bloque.horaInicio;
+            }
+            if (btn) btn.disabled = false;
+          }
+        });
+      } catch (err) {
+        if (reqId !== disponibilidadReqSeq) return;
+        limpiarHorariosAgendar(err.message || 'No se pudo consultar la disponibilidad horaria.');
+      }
+    }
+
+    function renderizarOpcionesServicioAgendar(filtroTexto = '') {
+      const selServ = document.getElementById('selectServicio');
+      if (!selServ) return;
+
+      const valorPrevio = selServ.value;
+      const normalizar = window.UrbanLookServiciosUI
+        ? (t) => window.UrbanLookServiciosUI.normalizarTexto(t)
+        : (t) => String(t || '').toLowerCase().trim();
+      const q = normalizar(filtroTexto);
+
+      const filtrados = (serviciosActivosCache || []).filter(s => {
+        if (!q) return true;
+        return normalizar(`${s.nombre} ${s.categoria || ''}`).includes(q);
+      });
+
+      if (filtrados.length === 0) {
+        selServ.innerHTML = '<option value="">No hay servicios que coincidan con el filtro</option>';
+        cargarEmpleadosParaServicio('');
+        return;
+      }
+
+      selServ.innerHTML = '<option value="">-- Selecciona un servicio --</option>';
+      let mantieneSeleccion = false;
+      filtrados.forEach(s => {
+        const calc = window.UrbanLookServiciosUI
+          ? window.UrbanLookServiciosUI.calcularPrecio(s)
+          : { tienePromo: s.precioPromocion && s.precioPromocion < s.precio, precioVigente: (s.precioPromocion && s.precioPromocion < s.precio) ? s.precioPromocion : s.precio, porcentajeDescuento: 0 };
+        const opt = document.createElement('option');
+        opt.value = String(s.id);
+        opt.textContent = calc.tienePromo
+          ? `${s.nombre} ($${calc.precioVigente.toLocaleString('es-CO')} · ${calc.porcentajeDescuento}% OFF)`
+          : `${s.nombre} ($${calc.precioVigente.toLocaleString('es-CO')})`;
+        if (String(s.id) === String(valorPrevio)) {
+          mantieneSeleccion = true;
+        }
+        selServ.appendChild(opt);
+      });
+
+      if (mantieneSeleccion) {
+        selServ.value = valorPrevio;
+      } else if (valorPrevio) {
+        selServ.value = '';
+        cargarEmpleadosParaServicio('');
+      }
+    }
+
+    async function cargarEmpleadosParaServicio(idServicio) {
+      const selEmp = document.getElementById('selectBarbero');
+      const msgEl = document.getElementById('empleado-disponibilidad-msg');
+      const btn = document.getElementById('btnConfirmarTurno');
+
+      if (!selEmp) return;
+
+      selEmp.value = '';
+      if (msgEl) {
+        msgEl.className = 'text-warning d-none mt-1';
+        msgEl.textContent = '';
+      }
+
+      if (!idServicio) {
+        selEmp.innerHTML = '<option value="">Primero selecciona un servicio</option>';
+        selEmp.disabled = true;
+        limpiarHorariosAgendar();
+        return;
+      }
+
+      selEmp.innerHTML = '<option value="">Cargando empleados disponibles...</option>';
+      selEmp.disabled = true;
+      limpiarHorariosAgendar();
+
+      try {
+        const empleados = await window.UrbanLookAPI.obtenerEmpleadosPorServicio(idServicio);
+        if (!empleados || empleados.length === 0) {
+          selEmp.innerHTML = '<option value="">No hay empleados disponibles para este servicio en este momento</option>';
+          selEmp.disabled = true;
+          if (msgEl) {
+            msgEl.textContent = 'No hay empleados disponibles para este servicio en este momento.';
+            msgEl.className = 'text-danger small d-block mt-1';
+          }
+          limpiarHorariosAgendar('No hay empleados disponibles para este servicio.');
+          return;
+        }
+
+        selEmp.innerHTML = '<option value="">-- Selecciona un empleado --</option>';
+        empleados.forEach(emp => {
+          const nombreEmpleado = emp.nombreCompleto || `Empleado #${emp.id}`;
+          const entrada = (emp.horaEntrada || '08:00').substring(0, 5);
+          const salida = (emp.horaSalida || '17:00').substring(0, 5);
+          const opt = document.createElement('option');
+          opt.value = emp.id;
+          opt.textContent = `${nombreEmpleado} (Horario: ${entrada} - ${salida})`;
+          selEmp.appendChild(opt);
+        });
+        selEmp.disabled = false;
+        limpiarHorariosAgendar('Selecciona un empleado y una fecha para ver sus horarios libres.');
+      } catch (err) {
+        selEmp.innerHTML = '<option value="">Error al consultar empleados disponibles</option>';
+        selEmp.disabled = true;
+        if (msgEl) {
+          msgEl.textContent = err.message || 'No se pudieron consultar los empleados disponibles.';
+          msgEl.className = 'text-danger small d-block mt-1';
+        }
+        limpiarHorariosAgendar();
+      }
+    }
+
     document.addEventListener('DOMContentLoaded', async () => {
       // Configurar fecha mínima
       const inputFecha = document.getElementById('fechaTurno');
       if (inputFecha) {
-        const hoy = new Date().toISOString().split('T')[0];
+        const hoy = window.UrbanLookAPI ? window.UrbanLookAPI.obtenerFechaHoyLocal() : new Date().toISOString().split('T')[0];
         inputFecha.min = hoy;
         inputFecha.value = hoy;
+        inputFecha.addEventListener('change', () => {
+          cargarDisponibilidadAgendar();
+        });
       }
 
-      // Comprobar sesión de usuario
+      // Comprobar sesión y restringir acceso exclusivamente a CLIENTE
       const sesion = window.obtenerUsuarioSesion ? window.obtenerUsuarioSesion() : null;
+      const rol = (sesion && sesion.rol ? String(sesion.rol) : '').toUpperCase();
+      if (rol === 'EMPLEADO' || rol === 'ADMIN') {
+        const form = document.getElementById('formAgendarCliente');
+        if (form) {
+          form.querySelectorAll('input, select, textarea, button').forEach(el => { el.disabled = true; });
+        }
+        const alertBox = document.getElementById('agendar-alert');
+        if (alertBox) {
+          alertBox.className = 'alert alert-warning py-2 small';
+          alertBox.textContent = 'Solo los clientes pueden agendar citas. Redirigiendo a tu panel...';
+        }
+        window.location.href = rol === 'EMPLEADO' ? '../empleado/panel.html' : '../admin/citas.html';
+        return;
+      }
+
       const headerNombre = document.getElementById('cliente-nombre-header');
       if (sesion && headerNombre) {
         headerNombre.textContent = `Cliente: ${sesion.nombreCompleto || sesion.usuario}`;
       }
 
+      const selServ = document.getElementById('selectServicio');
+      const selEmp = document.getElementById('selectBarbero');
+      const inputBuscar = document.getElementById('buscarServicioAgendar');
+      if (selServ) {
+        selServ.addEventListener('change', () => {
+          cargarEmpleadosParaServicio(selServ.value);
+        });
+      }
+      if (selEmp) {
+        selEmp.addEventListener('change', () => {
+          cargarDisponibilidadAgendar();
+        });
+      }
+      if (inputBuscar) {
+        inputBuscar.addEventListener('input', () => {
+          renderizarOpcionesServicioAgendar(inputBuscar.value);
+        });
+      }
+
       // Parámetros URL (ej: ?servicio=2)
       const urlParams = new URLSearchParams(window.location.search);
       const servParam = urlParams.get('servicio');
-      if (servParam) {
-        const sel = document.getElementById('selectServicio');
-        if (sel) {
-          sel.value = servParam;
-        }
-      }
 
-      // Cargar servicios dinámicamente si el backend está activo
+      // Cargar servicios activos desde el backend
       try {
         const servicios = await window.UrbanLookAPI.obtenerServiciosActivos();
-        if (servicios && Array.isArray(servicios) && servicios.length > 0) {
-          const selServ = document.getElementById('selectServicio');
-          selServ.innerHTML = '';
-          servicios.forEach(s => {
-            const opt = document.createElement('option');
-            opt.value = s.id;
-            const precio = s.precioPromocion || s.precio;
-            opt.textContent = `${s.nombre} ($${Number(precio).toLocaleString('es-CO')})`;
-            selServ.appendChild(opt);
-          });
-          if (servParam) selServ.value = servParam;
+        serviciosActivosCache = Array.isArray(servicios) ? servicios : [];
+        if (serviciosActivosCache.length > 0) {
+          renderizarOpcionesServicioAgendar('');
+
+          if (servParam) {
+            selServ.value = servParam;
+            await cargarEmpleadosParaServicio(selServ.value);
+          } else {
+            await cargarEmpleadosParaServicio('');
+          }
         }
       } catch (e) {
-        console.warn('Usando servicios predeterminados');
-      }
-
-      // Cargar barberos dinámicamente con sus nombres reales desde el backend
-      try {
-        const [empleados, usuarios] = await Promise.all([
-          window.UrbanLookAPI.obtenerEmpleadosActivos().catch(() => []),
-          window.UrbanLookAPI.obtenerUsuarios().catch(() => [])
-        ]);
-
-        if (empleados && Array.isArray(empleados) && empleados.length > 0) {
-          const mapaUsers = {};
-          (usuarios || []).forEach(u => { mapaUsers[u.id] = u; });
-
-          const selBarb = document.getElementById('selectBarbero');
-          selBarb.innerHTML = '';
-          empleados.forEach(emp => {
-            const u = mapaUsers[emp.idUsuario];
-            const nombreBarbero = u ? `${u.nombre} ${u.apellido}` : `Barbero #${emp.id}`;
-            const opt = document.createElement('option');
-            opt.value = emp.id;
-            opt.textContent = `${nombreBarbero} (${emp.especialidades || 'General'})`;
-            selBarb.appendChild(opt);
-          });
+        const alertBox = document.getElementById('agendar-alert');
+        if (alertBox) {
+          alertBox.className = 'alert alert-danger py-2 small';
+          alertBox.textContent = 'No se pudieron cargar los servicios activos desde el servidor.';
         }
-      } catch (e) {
-        console.warn('Usando barberos predeterminados', e);
       }
     });
 
@@ -192,26 +363,52 @@
 
       const sesion = window.obtenerUsuarioSesion ? window.obtenerUsuarioSesion() : null;
       if (!sesion || !sesion.idUsuario) {
-        alert('Debes iniciar sesión para agendar una cita.');
+        alert('Debes iniciar sesión como cliente para agendar una cita.');
         window.location.href = '../login.html';
         return;
       }
-      const idCliente = sesion.idUsuario;
+      const rol = (sesion.rol || '').toUpperCase();
+      if (rol === 'EMPLEADO' || rol === 'ADMIN') {
+        alert('Solo los clientes pueden agendar citas.');
+        window.location.href = rol === 'EMPLEADO' ? '../empleado/panel.html' : '../admin/citas.html';
+        return;
+      }
 
-      const idEmpleado = parseInt(document.getElementById('selectBarbero').value, 10);
-      const idServicio = parseInt(document.getElementById('selectServicio').value, 10);
+      const selEmp = document.getElementById('selectBarbero');
+      const selServ = document.getElementById('selectServicio');
+      const idServicio = parseInt(selServ.value, 10);
+      const idEmpleado = parseInt(selEmp.value, 10);
+
+      if (!idServicio) {
+        alertBox.className = 'alert alert-warning py-2 small';
+        alertBox.textContent = 'Debes seleccionar primero un servicio.';
+        return;
+      }
+
+      if (selEmp.disabled || !idEmpleado) {
+        alertBox.className = 'alert alert-warning py-2 small';
+        alertBox.textContent = 'Debes seleccionar un empleado disponible para este servicio.';
+        return;
+      }
+
       const fecha = document.getElementById('fechaTurno').value;
       const hora = document.getElementById('horaTurno').value;
       const notas = document.getElementById('notasTurno').value.trim();
 
+      if (!hora) {
+        alertBox.className = 'alert alert-warning py-2 small';
+        alertBox.textContent = 'Debes seleccionar uno de los horarios disponibles.';
+        return;
+      }
+
       const nuevaCita = {
-        idCliente: idCliente,
+        idCliente: sesion.idUsuario,
         idEmpleado: idEmpleado,
         idServicio: idServicio,
         fecha: fecha,
         hora: hora,
         estado: 'PENDIENTE',
-        observaciones: notas || `Cita agendada por cliente #${idCliente}`
+        observaciones: notas || `Cita agendada por cliente #${sesion.idUsuario}`
       };
 
       btn.disabled = true;
@@ -220,15 +417,21 @@
       try {
         const citaCreada = await window.UrbanLookAPI.crearCita(nuevaCita);
         alertBox.className = 'alert alert-success py-3';
-        alertBox.innerHTML = `<strong>¡Cita confirmada exitosamente!</strong><br>Turno #${citaCreada.id || ''} programado para el día <strong>${fecha}</strong> a las <strong>${hora}</strong>.`;
-        btn.disabled = false;
-        btn.innerHTML = '<i class="bi bi-calendar-check-fill me-2"></i> Confirmar Cita';
+        alertBox.innerHTML = `<strong>¡Cita confirmada exitosamente!</strong><br>Turno #${citaCreada.id || ''} programado para el día <strong>${fecha}</strong> a las <strong>${hora.substring(0, 5)}</strong>.`;
         document.getElementById('formAgendarCliente').reset();
+        const inputFecha = document.getElementById('fechaTurno');
+        if (inputFecha) {
+          const hoyLocal = window.UrbanLookAPI ? window.UrbanLookAPI.obtenerFechaHoyLocal() : new Date().toISOString().split('T')[0];
+          inputFecha.min = hoyLocal;
+          inputFecha.value = hoyLocal;
+        }
+        await cargarEmpleadosParaServicio('');
       } catch (err) {
-        btn.disabled = false;
-        btn.innerHTML = '<i class="bi bi-calendar-check-fill me-2"></i> Confirmar Cita';
         alertBox.className = 'alert alert-danger py-2 small';
         alertBox.textContent = `⚠️ No se pudo reservar el turno: ${err.message}`;
+        await cargarDisponibilidadAgendar();
+      } finally {
+        btn.innerHTML = '<i class="bi bi-calendar-check-fill me-2"></i> Confirmar Cita';
       }
     });
   </script>

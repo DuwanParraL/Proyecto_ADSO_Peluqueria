@@ -10,6 +10,7 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import jakarta.persistence.Transient;
 
 @Entity
 @Table(name = "usuarios")
@@ -48,6 +49,12 @@ public class UsuariosEntity{
         @Column(name = "id_roles", nullable = false)
         @NonNull    
         private Integer id_roles;
+
+        @Transient
+        private String rolNombre;
+
+        @Transient
+        private Integer idEmpleado;
 
 
         public Integer getId() {
@@ -97,6 +104,18 @@ public class UsuariosEntity{
         }
         public void setId_roles(Integer id_roles) {
             this.id_roles = id_roles;
+        }
+        public String getRolNombre() {
+            return rolNombre;
+        }
+        public void setRolNombre(String rolNombre) {
+            this.rolNombre = rolNombre;
+        }
+        public Integer getIdEmpleado() {
+            return idEmpleado;
+        }
+        public void setIdEmpleado(Integer idEmpleado) {
+            this.idEmpleado = idEmpleado;
         }
 
 

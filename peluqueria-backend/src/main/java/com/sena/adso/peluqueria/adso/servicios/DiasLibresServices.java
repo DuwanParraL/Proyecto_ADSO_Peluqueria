@@ -20,6 +20,10 @@ public class DiasLibresServices {
         return repository.findAll();
     }
 
+    public List<DiasLibresEntity> getByEmpleado(Integer idEmpleado) {
+        return repository.FindByIdEmpleado(idEmpleado);
+    }
+
     public Optional<DiasLibresEntity> getById(Integer id) {
         return repository.findById(id);
     }

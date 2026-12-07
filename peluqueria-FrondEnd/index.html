@@ -60,11 +60,14 @@
             <a href="./cliente/catalogo.html" class="profile-dropdown-item">
               <i class="bi bi-grid-fill"></i> Catálogo de Servicios
             </a>
-            <a href="./cliente/agendar.html" class="profile-dropdown-item">
+            <a href="./cliente/agendar.html" id="dropdown-link-agendar" class="profile-dropdown-item">
               <i class="bi bi-calendar2-check-fill"></i> Agendar Cita
             </a>
             <a href="./admin/citas.html" id="dropdown-link-admin" class="profile-dropdown-item" style="display: none;">
               <i class="bi bi-speedometer2"></i> Panel Administrativo
+            </a>
+            <a href="./empleado/panel.html" id="dropdown-link-empleado" class="profile-dropdown-item" style="display: none;">
+              <i class="bi bi-scissors"></i> Panel de Empleado
             </a>
             <div style="border-top: 1px solid rgba(255,255,255,0.08); margin: 6px 0;"></div>
             <a href="javascript:void(0)" onclick="cerrarSesion()" class="profile-dropdown-item text-danger">
@@ -84,7 +87,7 @@
       <ul class="nav-tabs-custom">
         <li class="nav-item">
           <button class="nav-link-custom" data-target="section-profesionales">
-            Profesionales
+            Empleados
           </button>
         </li>
         <li class="nav-item">
@@ -102,7 +105,7 @@
             Contáctenos
           </button>
         </li>
-        <li class="nav-item">
+        <li class="nav-item" id="nav-item-agendar">
           <button class="nav-link-custom btn-agenda-nav" data-target="section-agendar">
             <i class="bi bi-scissors me-1"></i> Agendar Cita
           </button>
@@ -136,22 +139,22 @@
   </section>
 
   <!-- =========================================================
-       4. SECCIÓN: PROFESIONALES
+       4. SECCIÓN: EMPLEADOS
        ========================================================= -->
   <section id="section-profesionales" class="section-panel">
     <div class="container">
       <div class="glass-box">
-        <h2 class="section-header-title">Nuestros Profesionales</h2>
+        <h2 class="section-header-title">Nuestros Empleados</h2>
         <p class="text-center text-muted mb-5" style="max-width: 650px; margin-left: auto; margin-right: auto;">
-          Conoce a nuestro equipo de maestros barberos y estilistas certificados, dedicados al arte de la precisión y el estilo masculino.
+          Conoce a nuestro equipo de empleados certificados, dedicados al arte de la precisión y el estilo masculino.
         </p>
 
-        <div class="row g-4">
-          <!-- Profesional 1: Andrés Morales -->
+        <div class="row g-4" id="profesionales-grid-container">
+          <!-- Empleado 1: Andrés Morales -->
           <div class="col-12 col-md-6 col-lg-4">
             <div class="barber-card">
               <div class="barber-img-container">
-                <img src="./img/barber_andres.jpg" alt="Barbero Andrés Morales">
+                <img src="./img/barber_andres.jpg" alt="Empleado Andrés Morales">
                 <div class="barber-rating-badge">
                   <i class="bi bi-star-fill"></i>
                   <i class="bi bi-star-fill"></i>
@@ -162,7 +165,7 @@
               </div>
               <div class="barber-info">
                 <h3 class="barber-name">Andrés Morales</h3>
-                <div class="barber-role">Barbero Máster & Educador</div>
+                <div class="barber-role">Empleado Urban Look</div>
                 <p class="barber-desc">
                   Especialista en degradados milimétricos (skin fade), perfilado clásico de barba con toalla caliente y técnicas de navaja tradicional.
                 </p>
@@ -171,18 +174,18 @@
                   <li><strong>Especialidad:</strong> Fade, Barba & Visagismo</li>
                   <li><strong>Turnos:</strong> Lunes a Sábado</li>
                 </ul>
-                <button class="btn-gold w-100 mt-auto" onclick="seleccionarBarberoYAgendar('Andrés Morales')">
+                <button class="btn-gold w-100 mt-auto js-btn-agendar-emp" onclick="seleccionarBarberoYAgendar('Andrés Morales')">
                   Agendar con Andrés
                 </button>
               </div>
             </div>
           </div>
 
-          <!-- Profesional 2: Mateo Restrepo -->
+          <!-- Empleado 2: Mateo Restrepo -->
           <div class="col-12 col-md-6 col-lg-4">
             <div class="barber-card">
               <div class="barber-img-container">
-                <img src="./img/barber_mateo.jpg" alt="Barbero Mateo Restrepo">
+                <img src="./img/barber_mateo.jpg" alt="Empleado Mateo Restrepo">
                 <div class="barber-rating-badge">
                   <i class="bi bi-star-fill"></i>
                   <i class="bi bi-star-fill"></i>
@@ -193,7 +196,7 @@
               </div>
               <div class="barber-info">
                 <h3 class="barber-name">Mateo Restrepo</h3>
-                <div class="barber-role">Estilista Capilar & Texturizado</div>
+                <div class="barber-role">Empleado Urban Look</div>
                 <p class="barber-desc">
                   Apasionado por las tendencias modernas, cortes con tijera japonesa, peinados con textura, pompadour y tratamientos capilares nutritivos.
                 </p>
@@ -202,18 +205,18 @@
                   <li><strong>Especialidad:</strong> Tijera, Texturas & Color</li>
                   <li><strong>Turnos:</strong> Martes a Domingo</li>
                 </ul>
-                <button class="btn-gold w-100 mt-auto" onclick="seleccionarBarberoYAgendar('Mateo Restrepo')">
+                <button class="btn-gold w-100 mt-auto js-btn-agendar-emp" onclick="seleccionarBarberoYAgendar('Mateo Restrepo')">
                   Agendar con Mateo
                 </button>
               </div>
             </div>
           </div>
 
-          <!-- Profesional 3: Sebastián Castro -->
+          <!-- Empleado 3: Sebastián Castro -->
           <div class="col-12 col-md-6 col-lg-4">
             <div class="barber-card">
               <div class="barber-img-container">
-                <img src="./img/barber_sebastian.jpg" alt="Barbero Sebastián Castro">
+                <img src="./img/barber_sebastian.jpg" alt="Empleado Sebastián Castro">
                 <div class="barber-rating-badge">
                   <i class="bi bi-star-fill"></i>
                   <i class="bi bi-star-fill"></i>
@@ -224,7 +227,7 @@
               </div>
               <div class="barber-info">
                 <h3 class="barber-name">Sebastián Castro</h3>
-                <div class="barber-role">Diseñador Facial & Barbero</div>
+                <div class="barber-role">Empleado Urban Look</div>
                 <p class="barber-desc">
                   Experto en diseño de cejas masculinas, camuflaje de canas y tratamientos de spa facial masculino con vapor de ozono.
                 </p>
@@ -233,7 +236,7 @@
                   <li><strong>Especialidad:</strong> Faciales, Barbas & Cejas</li>
                   <li><strong>Turnos:</strong> Miércoles a Lunes</li>
                 </ul>
-                <button class="btn-gold w-100 mt-auto" onclick="seleccionarBarberoYAgendar('Sebastián Castro')">
+                <button class="btn-gold w-100 mt-auto js-btn-agendar-emp" onclick="seleccionarBarberoYAgendar('Sebastián Castro')">
                   Agendar con Sebastián
                 </button>
               </div>
@@ -252,170 +255,53 @@
       <div class="glass-box">
         <h2 class="section-header-title">Nuestros Servicios</h2>
 
-        <!-- Filtros de Categorías de Servicios -->
-        <div class="category-pills">
-          <button class="category-pill-btn active" data-category="all">Todos</button>
-          <button class="category-pill-btn" data-category="cabello">Cabello</button>
-          <button class="category-pill-btn" data-category="barba">Barba</button>
-          <button class="category-pill-btn" data-category="cejas">Cejas</button>
-          <button class="category-pill-btn" data-category="faciales">Faciales</button>
-          <button class="category-pill-btn" data-category="promos">Promos</button>
+        <!-- Buscador en tiempo real de servicios -->
+        <div class="row justify-content-center mb-4">
+          <div class="col-12 col-md-8 col-lg-6">
+            <div class="input-group">
+              <span class="input-group-text bg-dark border-secondary text-warning"><i class="bi bi-search"></i></span>
+              <input type="text" id="servicios-buscador" class="form-control-dark" placeholder="Buscar servicio por nombre o descripción...">
+              <button type="button" id="btn-limpiar-busqueda-servicios" class="btn btn-outline-secondary d-none" title="Limpiar búsqueda">
+                <i class="bi bi-x-lg"></i>
+              </button>
+            </div>
+          </div>
         </div>
 
-        <!-- Grilla de Tarjetas de Servicios -->
+        <!-- Filtros Dinámicos de Categorías y Promociones -->
+        <div class="category-pills" id="servicios-category-pills">
+          <button class="category-pill-btn active" data-category="all">Todos</button>
+        </div>
+
+        <!-- Estado vacío cuando la búsqueda/filtro no tiene resultados -->
+        <div id="servicios-empty-state" class="text-center py-5 d-none">
+          <i class="bi bi-search fs-1 text-warning d-block mb-2"></i>
+          <h5 class="text-white fw-bold">No encontramos servicios que coincidan</h5>
+          <p class="text-muted small mb-3">Intenta con otro término o limpia los filtros activos.</p>
+          <button type="button" id="btn-reset-filtros-servicios" class="btn btn-outline-warning btn-sm">
+            <i class="bi bi-arrow-counterclockwise me-1"></i> Limpiar filtros
+          </button>
+        </div>
+
+        <!-- Grilla Dinámica de Tarjetas de Servicios desde MySQL -->
         <div class="row g-4" id="services-grid-container">
-          <!-- Servicio 1: Corte Clásico + Barba (Promo) -->
-          <div class="col-12 col-md-6 col-lg-4 service-card-item" data-category="promos">
-            <div class="service-card" data-id="serv-1" data-name="Corte Clásico + Barba" data-price="29750">
-              <span class="service-badge-promo">15% OFF</span>
-              <h3 class="service-title">Corte Clásico + Barba</h3>
-              <div class="service-meta">
-                <span class="service-duration"><i class="bi bi-clock me-1"></i> 45 a 60 min</span>
-                <div>
-                  <span class="service-old-price">$35.000</span>
-                  <span class="service-price">$29.750</span>
-                </div>
-              </div>
-              <p class="service-desc">
-                Corte personalizado con tijera o máquina, perfilado de barba con navaja, toalla caliente relajante y peinado con cera mate.
-              </p>
-              <button class="btn-select-service">Seleccionar</button>
-            </div>
-          </div>
-
-          <!-- Servicio 2: Fade / Degradado -->
-          <div class="col-12 col-md-6 col-lg-4 service-card-item" data-category="cabello">
-            <div class="service-card" data-id="serv-2" data-name="Fade / Degradado Moderno" data-price="22000">
-              <h3 class="service-title">Fade / Degradado</h3>
-              <div class="service-meta">
-                <span class="service-duration"><i class="bi bi-clock me-1"></i> 40 a 50 min</span>
-                <span class="service-price">$22.000</span>
-              </div>
-              <p class="service-desc">
-                Transición milimétrica (Low, Mid o High Fade), desvanecido perfecto a navaja o shaver, lavado capilar y producto de fijación.
-              </p>
-              <button class="btn-select-service">Seleccionar</button>
-            </div>
-          </div>
-
-          <!-- Servicio 3: Rapado Uniforme -->
-          <div class="col-12 col-md-6 col-lg-4 service-card-item" data-category="cabello">
-            <div class="service-card" data-id="serv-3" data-name="Rapado Uniforme" data-price="18000">
-              <h3 class="service-title">Rapado Uniforme</h3>
-              <div class="service-meta">
-                <span class="service-duration"><i class="bi bi-clock me-1"></i> 20 min</span>
-                <span class="service-price">$18.000</span>
-              </div>
-              <p class="service-desc">
-                Ejecutado con máquina para un acabado limpio y parejo. Incluye cerquillo en cuello y patillas, lavado y loción refrescante.
-              </p>
-              <button class="btn-select-service">Seleccionar</button>
-            </div>
-          </div>
-
-          <!-- Servicio 4: Corte de Cabello Niño -->
-          <div class="col-12 col-md-6 col-lg-4 service-card-item" data-category="cabello">
-            <div class="service-card" data-id="serv-4" data-name="Corte Niño" data-price="20000">
-              <h3 class="service-title">Corte Niño (1 a 12 años)</h3>
-              <div class="service-meta">
-                <span class="service-duration"><i class="bi bi-clock me-1"></i> 30 a 40 min</span>
-                <span class="service-price">$20.000</span>
-              </div>
-              <p class="service-desc">
-                Atención con paciencia y técnicas adaptadas para los más pequeños, corte de moda y peinado con gel suave infantil.
-              </p>
-              <button class="btn-select-service">Seleccionar</button>
-            </div>
-          </div>
-
-          <!-- Servicio 5: Perfilado de Barba Spa -->
-          <div class="col-12 col-md-6 col-lg-4 service-card-item" data-category="barba">
-            <div class="service-card" data-id="serv-5" data-name="Perfilado de Barba Spa" data-price="18000">
-              <h3 class="service-title">Perfilado de Barba Spa</h3>
-              <div class="service-meta">
-                <span class="service-duration"><i class="bi bi-clock me-1"></i> 30 min</span>
-                <span class="service-price">$18.000</span>
-              </div>
-              <p class="service-desc">
-                Recorte de volumen, alineado a navaja, doble toalla caliente con aceites esenciales hidratantes y bálsamo para barba.
-              </p>
-              <button class="btn-select-service">Seleccionar</button>
-            </div>
-          </div>
-
-          <!-- Servicio 6: Diseño de Cejas Masculinas -->
-          <div class="col-12 col-md-6 col-lg-4 service-card-item" data-category="cejas">
-            <div class="service-card" data-id="serv-6" data-name="Diseño de Cejas" data-price="12000">
-              <h3 class="service-title">Diseño de Cejas</h3>
-              <div class="service-meta">
-                <span class="service-duration"><i class="bi bi-clock me-1"></i> 15 min</span>
-                <span class="service-price">$12.000</span>
-              </div>
-              <p class="service-desc">
-                Limpieza y perfilado natural con navaja y tijera, manteniendo la armonía masculina sin perder la forma natural.
-              </p>
-              <button class="btn-select-service">Seleccionar</button>
-            </div>
-          </div>
-
-          <!-- Servicio 7: Limpieza Facial y Vapor de Ozono -->
-          <div class="col-12 col-md-6 col-lg-4 service-card-item" data-category="faciales">
-            <div class="service-card" data-id="serv-7" data-name="Facial Vapor de Ozono" data-price="35000">
-              <h3 class="service-title">Facial Vapor de Ozono</h3>
-              <div class="service-meta">
-                <span class="service-duration"><i class="bi bi-clock me-1"></i> 35 min</span>
-                <span class="service-price">$35.000</span>
-              </div>
-              <p class="service-desc">
-                Apertura de poros con vapor ozonizado, exfoliación profunda de puntos negros, mascarilla de carbón activado e hidratación.
-              </p>
-              <button class="btn-select-service">Seleccionar</button>
-            </div>
-          </div>
-
-          <!-- Servicio 8: Alisado de Cabello -->
-          <div class="col-12 col-md-6 col-lg-4 service-card-item" data-category="cabello">
-            <div class="service-card" data-id="serv-8" data-name="Alisado Capilar Keratina" data-price="57000">
-              <h3 class="service-title">Alisado Capilar Keratina</h3>
-              <div class="service-meta">
-                <span class="service-duration"><i class="bi bi-clock me-1"></i> 60 min</span>
-                <span class="service-price">$57.000</span>
-              </div>
-              <p class="service-desc">
-                Tratamiento técnico anti-frizz para controlar cabellos rebeldes y ondulados, otorgando brillo natural y suavidad prolongada.
-              </p>
-              <button class="btn-select-service">Seleccionar</button>
-            </div>
-          </div>
-
-          <!-- Servicio 9: Tinte y Camuflaje de Canas (Promo) -->
-          <div class="col-12 col-md-6 col-lg-4 service-card-item" data-category="promos">
-            <div class="service-card" data-id="serv-9" data-name="Camuflaje de Canas" data-price="45000">
-              <span class="service-badge-promo">EXCLUSIVO</span>
-              <h3 class="service-title">Camuflaje de Canas</h3>
-              <div class="service-meta">
-                <span class="service-duration"><i class="bi bi-clock me-1"></i> 30 min</span>
-                <span class="service-price">$45.000</span>
-              </div>
-              <p class="service-desc">
-                Tonalización sutil sin efecto tinturado artificial. Disimula las canas en barba o cabello en solo 10 minutos de aplicación.
-              </p>
-              <button class="btn-select-service">Seleccionar</button>
-            </div>
+          <div class="col-12 text-center py-4 text-muted">
+            <div class="spinner-border text-warning spinner-border-sm me-2"></div>
+            Cargando servicios desde la base de datos...
           </div>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- Barra Flotante de Servicios Seleccionados -->
+  <!-- Barra Flotante de Servicio Seleccionado (1 servicio por cita) -->
   <div id="floating-cart-bar" class="floating-cart-bar">
     <div>
-      <div id="cart-service-count" class="fw-bold text-white fs-6">0 servicios seleccionados</div>
+      <div id="cart-service-count" class="fw-bold text-white fs-6">Ningún servicio seleccionado</div>
       <div id="cart-total-price" class="text-warning fw-bold fs-5">$0</div>
     </div>
     <button id="cart-btn-next" class="btn-gold px-4 py-2">
-      SIGUIENTE <i class="bi bi-arrow-right ms-1"></i>
+      Agendar este servicio <i class="bi bi-arrow-right ms-1"></i>
     </button>
   </div>
 
@@ -495,7 +381,7 @@
                 <div class="review-stars">
                   <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i>
                 </div>
-                <p class="review-text">"Llevé a mi hijo y la paciencia y el trato del barbero fue de 10/10. Muy aseado y la música en el volumen perfecto."</p>
+                <p class="review-text">"Llevé a mi hijo y la paciencia y el trato del empleado fue de 10/10. Muy aseado y la música en el volumen perfecto."</p>
                 <div class="review-author">
                   <i class="bi bi-person-circle fs-4"></i> Mónica TF
                 </div>
@@ -636,29 +522,22 @@
           <h5 class="fw-bold text-white mb-3"><i class="bi bi-calendar-check text-warning me-2"></i> Formulario Rápido de Agendamiento</h5>
           
           <form id="formAgendamientoRapido" onsubmit="event.preventDefault(); procesarAgendamiento();">
+            <div id="agenda-rapida-alert" class="alert d-none py-2 small mb-3" role="alert"></div>
             <div class="row g-3">
               <div class="col-12 col-md-6">
-                <label class="form-label text-muted small fw-bold">1. Selecciona el Barbero</label>
-                <select id="agenda-barbero-select" class="form-control-dark" required>
-                  <option value="1">Andrés Morales (Barbero Máster)</option>
-                  <option value="2">Mateo Restrepo (Estilista Capilar)</option>
-                  <option value="3">Sebastián Castro (Diseñador Facial)</option>
+                <label class="form-label text-muted small fw-bold">1. Seleccionar Servicio</label>
+                <input type="text" id="agenda-buscar-servicio" class="form-control-dark mb-2 py-2" placeholder="Filtrar servicio por nombre o categoría...">
+                <select id="agenda-servicio-select" class="form-control-dark" required>
+                  <option value="">-- Selecciona un servicio --</option>
                 </select>
               </div>
 
               <div class="col-12 col-md-6">
-                <label class="form-label text-muted small fw-bold">2. Servicio Principal</label>
-                <select id="agenda-servicio-select" class="form-control-dark" required>
-                  <option value="1">Corte Clásico + Barba ($29.750)</option>
-                  <option value="2">Fade / Degradado ($22.000)</option>
-                  <option value="3">Rapado Uniforme ($18.000)</option>
-                  <option value="4">Corte Niño ($20.000)</option>
-                  <option value="5">Perfilado de Barba Spa ($18.000)</option>
-                  <option value="6">Diseño de Cejas ($12.000)</option>
-                  <option value="7">Facial Vapor de Ozono ($35.000)</option>
-                  <option value="8">Alisado Capilar Keratina ($57.000)</option>
-                  <option value="9">Camuflaje de Canas ($45.000)</option>
+                <label class="form-label text-muted small fw-bold">2. Seleccionar Empleado</label>
+                <select id="agenda-barbero-select" class="form-control-dark" required disabled>
+                  <option value="">Primero selecciona un servicio</option>
                 </select>
+                <small id="agenda-empleado-msg" class="text-warning d-none mt-1"></small>
               </div>
 
               <div class="col-12 col-md-6">
@@ -666,17 +545,13 @@
                 <input type="date" id="agenda-fecha" class="form-control-dark" required>
               </div>
 
-              <div class="col-12 col-md-6">
-                <label class="form-label text-muted small fw-bold">4. Hora</label>
-                <select id="agenda-hora" class="form-control-dark" required>
-                  <option value="09:00:00">09:00 AM</option>
-                  <option value="10:00:00">10:00 AM</option>
-                  <option value="11:00:00">11:00 AM</option>
-                  <option value="14:00:00">02:00 PM</option>
-                  <option value="15:30:00">03:30 PM</option>
-                  <option value="17:00:00">05:00 PM</option>
-                  <option value="18:30:00">06:30 PM</option>
-                </select>
+              <div class="col-12">
+                <label class="form-label text-muted small fw-bold">4. Horario disponible</label>
+                <input type="hidden" id="agenda-hora" value="">
+                <div id="agenda-horario-info" class="small text-muted mb-2 d-none"></div>
+                <div id="agenda-horarios-container" class="p-3 rounded border border-secondary bg-dark">
+                  <small class="text-muted">Selecciona servicio, empleado y fecha para ver los horarios disponibles.</small>
+                </div>
               </div>
 
               <div class="col-12 col-md-6">
@@ -690,7 +565,7 @@
               </div>
 
               <div class="col-12 mt-4 text-center">
-                <button type="submit" class="btn-gold w-100 py-3 fs-5">
+                <button type="submit" id="btn-agenda-rapida-submit" class="btn-gold w-100 py-3 fs-5" disabled>
                   <i class="bi bi-check-circle-fill me-2"></i> Confirmar y Reservar Turno
                 </button>
               </div>
@@ -714,16 +589,16 @@
       <button class="btn-close-modal" title="Cerrar">&times;</button>
       
       <h3 class="modal-title-custom">Inicio de Sesión</h3>
-      <p class="modal-subtitle-custom">Ingresa tu email y contraseña para continuar</p>
+      <p class="modal-subtitle-custom">Ingresa tu usuario o correo electrónico y contraseña para continuar</p>
 
       <div id="login-modal-error" class="alert alert-danger d-none py-2 small" role="alert"></div>
 
       <form id="formLoginModal">
         <div class="mb-3">
-          <label for="usuarioModal" class="form-label text-warning small fw-bold">Email / Usuario</label>
+          <label for="usuarioModal" class="form-label text-warning small fw-bold">Usuario o correo electrónico</label>
           <div class="input-group">
             <span class="input-group-text bg-dark border-secondary text-warning"><i class="bi bi-person-fill"></i></span>
-            <input type="text" class="form-control-dark" id="usuarioModal" placeholder="correo@correo.com o usuario" required>
+            <input type="text" class="form-control-dark" id="usuarioModal" placeholder="usuario o correo@ejemplo.com" required>
           </div>
         </div>
 
@@ -743,7 +618,7 @@
             <input class="form-check-input" type="checkbox" id="recordarmeCheck" checked>
             <label class="form-check-label text-light" for="recordarmeCheck">Recordarme</label>
           </div>
-          <a href="#" onclick="alert('Por favor contacta al administrador del sistema.'); return false;">¿Olvidaste tu contraseña?</a>
+          <a href="#" class="btn-open-recuperar">¿Olvidaste tu contraseña?</a>
         </div>
 
         <button type="submit" class="btn-gold w-100 py-2 fs-6 mb-3">
@@ -766,6 +641,8 @@
       
       <h3 class="modal-title-custom">Registrarme</h3>
       <p class="modal-subtitle-custom">Crea tu cuenta de cliente en URBAN LOOK</p>
+
+      <div id="registro-modal-alert" class="alert d-none py-2 small" role="alert"></div>
 
       <form id="formRegistro">
         <div class="row g-3">
@@ -793,10 +670,15 @@
           </div>
 
           <div class="col-12 col-sm-6">
-            <label class="form-label text-warning small fw-bold">Email</label>
-            <input type="email" id="regEmail" class="form-control-dark" placeholder="micompania@correo.com" required>
+            <label class="form-label text-warning small fw-bold">Correo Electrónico</label>
+            <input type="email" id="regEmail" class="form-control-dark" placeholder="ejemplo@correo.com" required>
           </div>
           <div class="col-12 col-sm-6">
+            <label class="form-label text-warning small fw-bold">Usuario</label>
+            <input type="text" id="regUser" class="form-control-dark" placeholder="Ej: juan_perez" required minlength="3">
+          </div>
+
+          <div class="col-12">
             <label class="form-label text-warning small fw-bold">Celular</label>
             <input type="tel" id="regCelular" class="form-control-dark" placeholder="318 000 0000" required>
           </div>
@@ -821,6 +703,58 @@
   </div>
 
   <!-- =========================================================
+       10B. MODAL DE RECUPERACIÓN DE CONTRASEÑA (2 PASOS)
+       ========================================================= -->
+  <div id="modal-recuperar" class="modal-backdrop-custom">
+    <div class="modal-card-custom">
+      <button type="button" class="btn-close-modal btn-close-recuperar" title="Cerrar">&times;</button>
+
+      <h3 class="modal-title-custom">Recuperar Clave</h3>
+      <p class="modal-subtitle-custom">Recibe un código temporal en tu correo Gmail registrado</p>
+
+      <div id="rec-alert" class="alert d-none py-2 small" role="alert"></div>
+
+      <!-- Paso 1: Solicitar código -->
+      <form id="formRecuperarSolicitar">
+        <div class="mb-3">
+          <label for="recIdentificador" class="form-label text-warning small fw-bold">Usuario o correo electrónico</label>
+          <div class="input-group">
+            <span class="input-group-text bg-dark border-secondary text-warning"><i class="bi bi-envelope-fill"></i></span>
+            <input type="text" class="form-control-dark" id="recIdentificador" placeholder="usuario o correo@gmail.com" required>
+          </div>
+          <small class="text-muted">Te enviaremos un código de 6 dígitos válido por 15 minutos.</small>
+        </div>
+        <button type="submit" id="btnRecEnviar" class="btn-gold w-100 py-2 fs-6">
+          <i class="bi bi-send-fill me-1"></i> Enviar código al correo
+        </button>
+      </form>
+
+      <!-- Paso 2: Validar código y asignar nueva contraseña -->
+      <form id="formRecuperarRestablecer" class="d-none">
+        <div class="mb-3">
+          <small class="text-light d-block mb-2">Cuenta: <strong id="recCuentaResumen" class="text-warning"></strong></small>
+          <label for="recCodigo" class="form-label text-warning small fw-bold">Código de 6 dígitos</label>
+          <input type="text" class="form-control-dark" id="recCodigo" placeholder="Ej: 123456" maxlength="10" required>
+        </div>
+        <div class="mb-3">
+          <label for="recNuevaPassword" class="form-label text-warning small fw-bold">Nueva contraseña</label>
+          <input type="password" class="form-control-dark" id="recNuevaPassword" placeholder="Mínimo 4 caracteres" required minlength="4">
+        </div>
+        <div class="mb-3">
+          <label for="recConfirmarPassword" class="form-label text-warning small fw-bold">Confirmar contraseña</label>
+          <input type="password" class="form-control-dark" id="recConfirmarPassword" placeholder="Repite tu nueva contraseña" required minlength="4">
+        </div>
+        <button type="submit" id="btnRecRestablecer" class="btn-gold w-100 py-2 fs-6 mb-2">
+          <i class="bi bi-shield-lock-fill me-1"></i> Restablecer contraseña
+        </button>
+        <button type="button" id="btn-rec-volver-paso1" class="btn btn-outline-secondary w-100 btn-sm">
+          Solicitar otro código / cambiar cuenta
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- =========================================================
        11. FOOTER
        ========================================================= -->
   <footer class="main-footer">
@@ -840,22 +774,203 @@
   <script src="./JavaScript/main.js"></script>
 
   <script>
-    // Función auxiliar para seleccionar barbero desde su tarjeta y abrir agendar
-    function seleccionarBarberoYAgendar(idOTexto) {
-      const selectBarbero = document.getElementById('agenda-barbero-select');
-      if (selectBarbero) {
-        if (typeof idOTexto === 'number' || !isNaN(Number(idOTexto))) {
-          selectBarbero.value = String(idOTexto);
-        } else if (String(idOTexto).includes('Andrés')) {
-          selectBarbero.value = '1';
-        } else if (String(idOTexto).includes('Mateo')) {
-          selectBarbero.value = '2';
-        } else if (String(idOTexto).includes('Sebastián') || String(idOTexto).includes('Sebastian')) {
-          selectBarbero.value = '3';
-        }
+    let empleadosActivosHome = [];
+    let serviciosActivosHome = [];
+    let disponibilidadRapidaSeq = 0;
+
+    function limpiarHorariosRapido(mensaje = 'Selecciona servicio, empleado y fecha para ver los horarios disponibles.') {
+      const inputHora = document.getElementById('agenda-hora');
+      const infoEl = document.getElementById('agenda-horario-info');
+      const contEl = document.getElementById('agenda-horarios-container');
+      const btnSubmit = document.getElementById('btn-agenda-rapida-submit');
+
+      if (inputHora) inputHora.value = '';
+      if (infoEl) {
+        infoEl.className = 'small text-muted mb-2 d-none';
+        infoEl.textContent = '';
       }
+      if (contEl) {
+        contEl.innerHTML = `<small class="text-muted">${mensaje}</small>`;
+      }
+      if (btnSubmit) btnSubmit.disabled = true;
+    }
+
+    async function cargarDisponibilidadRapida() {
+      const idServicio = document.getElementById('agenda-servicio-select')?.value;
+      const idEmpleado = document.getElementById('agenda-barbero-select')?.value;
+      const fecha = document.getElementById('agenda-fecha')?.value;
+      const inputHora = document.getElementById('agenda-hora');
+      const infoEl = document.getElementById('agenda-horario-info');
+      const contEl = document.getElementById('agenda-horarios-container');
+      const btnSubmit = document.getElementById('btn-agenda-rapida-submit');
+
+      if (inputHora) inputHora.value = '';
+      if (btnSubmit) btnSubmit.disabled = true;
+
+      if (!idServicio || !idEmpleado || !fecha) {
+        limpiarHorariosRapido();
+        return;
+      }
+
+      const reqId = ++disponibilidadRapidaSeq;
+      if (infoEl) infoEl.className = 'small text-muted mb-2 d-none';
+      if (contEl) {
+        contEl.innerHTML = '<small class="text-warning"><span class="spinner-border spinner-border-sm me-2"></span>Consultando horarios disponibles...</small>';
+      }
+
+      try {
+        const resp = await window.UrbanLookAPI.obtenerDisponibilidadCitas(idEmpleado, fecha, idServicio);
+        if (reqId !== disponibilidadRapidaSeq) return;
+
+        if (infoEl && resp && resp.horaEntrada && resp.horaSalida) {
+          const almIni = resp.horaAlmuerzoInicio || '12:00';
+          const almFin = resp.horaAlmuerzoFin || '13:00';
+          const dur = resp.duracionMinutos || 30;
+          infoEl.textContent = `Horario laboral: ${resp.horaEntrada} - ${resp.horaSalida} · Almuerzo: ${almIni} - ${almFin} · Duración estimada: ${dur} min`;
+          infoEl.className = 'small text-muted mb-2 d-block';
+        }
+
+        window.UrbanLookHorariosUI.renderizarBloques('agenda-horarios-container', resp, {
+          onSeleccionar: (bloque) => {
+            if (inputHora && bloque && bloque.horaInicio) {
+              inputHora.value = bloque.horaInicio.length === 5 ? `${bloque.horaInicio}:00` : bloque.horaInicio;
+            }
+            if (btnSubmit) btnSubmit.disabled = false;
+          }
+        });
+      } catch (err) {
+        if (reqId !== disponibilidadRapidaSeq) return;
+        limpiarHorariosRapido(err.message || 'No se pudo consultar la disponibilidad horaria.');
+      }
+    }
+
+    function renderizarOpcionesServicioRapido(filtroTexto = '') {
+      const selectServicio = document.getElementById('agenda-servicio-select');
+      if (!selectServicio) return;
+
+      const valorPrevio = selectServicio.value;
+      const normalizar = window.UrbanLookServiciosUI
+        ? (t) => window.UrbanLookServiciosUI.normalizarTexto(t)
+        : (t) => String(t || '').toLowerCase().trim();
+      const q = normalizar(filtroTexto);
+
+      const filtrados = (serviciosActivosHome || []).filter(s => {
+        if (!q) return true;
+        return normalizar(`${s.nombre} ${s.categoria || ''}`).includes(q);
+      });
+
+      if (filtrados.length === 0) {
+        selectServicio.innerHTML = '<option value="">No hay servicios que coincidan con el filtro</option>';
+        cargarEmpleadosRapidoParaServicio('');
+        return;
+      }
+
+      selectServicio.innerHTML = '<option value="">-- Selecciona un servicio --</option>';
+      let mantieneSeleccion = false;
+      filtrados.forEach(s => {
+        const calc = window.UrbanLookServiciosUI
+          ? window.UrbanLookServiciosUI.calcularPrecio(s)
+          : { tienePromo: s.precioPromocion && s.precioPromocion < s.precio, precioVigente: (s.precioPromocion && s.precioPromocion < s.precio) ? s.precioPromocion : s.precio, porcentajeDescuento: 0 };
+        const opt = document.createElement('option');
+        opt.value = String(s.id);
+        opt.textContent = calc.tienePromo
+          ? `${s.nombre} ($${calc.precioVigente.toLocaleString('es-CO')} · ${calc.porcentajeDescuento}% OFF)`
+          : `${s.nombre} ($${calc.precioVigente.toLocaleString('es-CO')})`;
+        if (String(s.id) === String(valorPrevio)) {
+          mantieneSeleccion = true;
+        }
+        selectServicio.appendChild(opt);
+      });
+
+      if (mantieneSeleccion) {
+        selectServicio.value = valorPrevio;
+      } else if (valorPrevio) {
+        selectServicio.value = '';
+        cargarEmpleadosRapidoParaServicio('');
+      }
+    }
+
+    async function cargarEmpleadosRapidoParaServicio(idServicio) {
+      const selectBarbero = document.getElementById('agenda-barbero-select');
+      const msgEl = document.getElementById('agenda-empleado-msg');
+      const btnSubmit = document.getElementById('btn-agenda-rapida-submit');
+      if (!selectBarbero) return;
+
+      selectBarbero.value = '';
+      if (msgEl) {
+        msgEl.className = 'text-warning d-none mt-1';
+        msgEl.textContent = '';
+      }
+
+      if (!idServicio) {
+        selectBarbero.innerHTML = '<option value="">Primero selecciona un servicio</option>';
+        selectBarbero.disabled = true;
+        limpiarHorariosRapido();
+        return;
+      }
+
+      selectBarbero.innerHTML = '<option value="">Cargando empleados disponibles...</option>';
+      selectBarbero.disabled = true;
+      limpiarHorariosRapido();
+
+      try {
+        const empleados = await window.UrbanLookAPI.obtenerEmpleadosPorServicio(idServicio);
+        if (!empleados || empleados.length === 0) {
+          selectBarbero.innerHTML = '<option value="">No hay empleados disponibles para este servicio en este momento</option>';
+          selectBarbero.disabled = true;
+          if (msgEl) {
+            msgEl.textContent = 'No hay empleados disponibles para este servicio en este momento.';
+            msgEl.className = 'text-danger small d-block mt-1';
+          }
+          limpiarHorariosRapido('No hay empleados disponibles para este servicio.');
+          return;
+        }
+
+        selectBarbero.innerHTML = '<option value="">-- Selecciona un empleado --</option>';
+        empleados.forEach(emp => {
+          const nombreEmpleado = emp.nombreCompleto || `Empleado #${emp.id}`;
+          const entrada = (emp.horaEntrada || '08:00').substring(0, 5);
+          const salida = (emp.horaSalida || '17:00').substring(0, 5);
+          const opt = document.createElement('option');
+          opt.value = emp.id;
+          opt.textContent = `${nombreEmpleado} (${entrada} - ${salida})`;
+          selectBarbero.appendChild(opt);
+        });
+        selectBarbero.disabled = false;
+        limpiarHorariosRapido('Selecciona un empleado y una fecha para ver sus horarios libres.');
+      } catch (err) {
+        selectBarbero.innerHTML = '<option value="">Error al consultar empleados</option>';
+        selectBarbero.disabled = true;
+        limpiarHorariosRapido();
+      }
+    }
+
+    // Función auxiliar para seleccionar empleado desde su tarjeta y abrir agendar (solo CLIENTE)
+    async function seleccionarBarberoYAgendar(idOTexto) {
+      const sesion = window.obtenerUsuarioSesion ? window.obtenerUsuarioSesion() : null;
+      const rol = sesion && sesion.rol ? String(sesion.rol).toUpperCase() : '';
+      if (rol === 'EMPLEADO' || rol === 'ADMIN') {
+        alert('Solo los clientes pueden agendar citas.');
+        return;
+      }
+
       const agendaTab = document.querySelector('[data-target="section-agendar"]');
       if (agendaTab) agendaTab.click();
+
+      const selectServicio = document.getElementById('agenda-servicio-select');
+      const selectBarbero = document.getElementById('agenda-barbero-select');
+      const empIdNum = Number(idOTexto);
+      const empObj = !isNaN(empIdNum) ? empleadosActivosHome.find(e => e.id === empIdNum) : null;
+
+      if (empObj && empObj.serviciosIds && empObj.serviciosIds.length > 0 && selectServicio) {
+        const primerServicioId = String(empObj.serviciosIds[0]);
+        selectServicio.value = primerServicioId;
+        await cargarEmpleadosRapidoParaServicio(primerServicioId);
+        if (selectBarbero) {
+          selectBarbero.value = String(empObj.id);
+          await cargarDisponibilidadRapida();
+        }
+      }
     }
 
     // Procesar agendamiento conectado con Spring Boot (/api/citas)
@@ -863,21 +978,30 @@
       const selectBarbero = document.getElementById('agenda-barbero-select');
       const selectServicio = document.getElementById('agenda-servicio-select');
       const inputFecha = document.getElementById('agenda-fecha');
-      const selectHora = document.getElementById('agenda-hora');
+      const inputHora = document.getElementById('agenda-hora');
       const inputNombre = document.getElementById('agenda-nombre');
       const inputCelular = document.getElementById('agenda-celular');
+      const alertBox = document.getElementById('agenda-rapida-alert');
+      const btnSubmit = document.getElementById('btn-agenda-rapida-submit');
 
-      const idEmpleado = parseInt(selectBarbero.value, 10);
+      const mostrarAlertaRapida = (tipo, msg) => {
+        if (!alertBox) return;
+        alertBox.className = `alert alert-${tipo} py-2 small mb-3`;
+        alertBox.textContent = msg;
+      };
+      if (alertBox) alertBox.className = 'alert d-none py-2 small mb-3';
+
       const idServicio = parseInt(selectServicio.value, 10);
+      const idEmpleado = parseInt(selectBarbero.value, 10);
       const fecha = inputFecha.value;
-      const hora = selectHora.value;
+      const hora = inputHora ? inputHora.value : '';
       const nombre = inputNombre.value.trim();
       const celular = inputCelular.value.trim();
 
-      // Toda cita debe quedar asociada a un usuario real autenticado
+      // Toda cita debe quedar asociada a un cliente real autenticado
       const sesion = window.obtenerUsuarioSesion ? window.obtenerUsuarioSesion() : null;
       if (!sesion || !sesion.idUsuario) {
-        alert('Debes iniciar sesión para agendar una cita.');
+        alert('Debes iniciar sesión como cliente para agendar una cita.');
         if (typeof openModal === 'function') {
           openModal('modal-login');
         } else {
@@ -885,6 +1009,28 @@
         }
         return;
       }
+
+      const rol = (sesion.rol || '').toUpperCase();
+      if (rol === 'EMPLEADO' || rol === 'ADMIN') {
+        alert('Solo los clientes pueden agendar citas.');
+        return;
+      }
+
+      if (!idServicio) {
+        mostrarAlertaRapida('warning', 'Debes seleccionar primero un servicio.');
+        return;
+      }
+
+      if (selectBarbero.disabled || !idEmpleado) {
+        mostrarAlertaRapida('warning', 'Debes seleccionar un empleado disponible para el servicio.');
+        return;
+      }
+
+      if (!hora) {
+        mostrarAlertaRapida('warning', 'Debes seleccionar uno de los horarios disponibles.');
+        return;
+      }
+
       const idCliente = sesion.idUsuario;
 
       const citaPayload = {
@@ -897,67 +1043,143 @@
         observaciones: `Cliente: ${nombre} - Tel: ${celular}`
       };
 
+      if (btnSubmit) {
+        btnSubmit.disabled = true;
+        btnSubmit.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span> Reservando turno...';
+      }
+
       try {
         if (!window.UrbanLookAPI) {
           throw new Error('El cliente API no está disponible.');
         }
 
         const respuesta = await window.UrbanLookAPI.crearCita(citaPayload);
-        alert(`💈 ¡CITA CONFIRMADA EXITOSAMENTE!\n\nTurno #${respuesta.id || ''}\nFecha: ${fecha} a las ${hora}\nCliente: ${nombre}\n\nTu cita ha sido guardada en la base de datos.`);
+        mostrarAlertaRapida('success', `💈 ¡Cita confirmada! Turno #${respuesta.id || ''} para el ${fecha} a las ${hora.substring(0, 5)}.`);
         document.getElementById('formAgendamientoRapido').reset();
+        if (inputFecha) {
+          const hoyLocal = window.UrbanLookAPI.obtenerFechaHoyLocal();
+          inputFecha.min = hoyLocal;
+          inputFecha.value = hoyLocal;
+        }
+        await cargarEmpleadosRapidoParaServicio('');
       } catch (err) {
         console.error('[Error al agendar]', err);
-        alert(`⚠️ No se pudo reservar el turno:\n\n${err.message}`);
+        mostrarAlertaRapida('danger', `⚠️ No se pudo reservar el turno: ${err.message}`);
+        await cargarDisponibilidadRapida();
+      } finally {
+        if (btnSubmit) {
+          btnSubmit.innerHTML = '<i class="bi bi-check-circle-fill me-2"></i> Confirmar y Reservar Turno';
+        }
       }
     }
 
-    // Configurar fecha mínima de hoy en el calendario y cargar barberos/servicios de la base de datos
+    // Configurar fecha mínima de hoy en el calendario y cargar empleados/servicios de la base de datos
     document.addEventListener('DOMContentLoaded', async () => {
       const inputFecha = document.getElementById('agenda-fecha');
       if (inputFecha) {
-        const hoy = new Date().toISOString().split('T')[0];
+        const hoy = window.UrbanLookAPI ? window.UrbanLookAPI.obtenerFechaHoyLocal() : new Date().toISOString().split('T')[0];
         inputFecha.min = hoy;
         inputFecha.value = hoy;
+        inputFecha.addEventListener('change', () => {
+          cargarDisponibilidadRapida();
+        });
       }
 
-      // Cargar barberos dinámicamente desde el backend
+      const selectServicio = document.getElementById('agenda-servicio-select');
+      const selectBarbero = document.getElementById('agenda-barbero-select');
+      const inputBuscarServicio = document.getElementById('agenda-buscar-servicio');
+      if (selectServicio) {
+        selectServicio.addEventListener('change', () => {
+          cargarEmpleadosRapidoParaServicio(selectServicio.value);
+        });
+      }
+      if (selectBarbero) {
+        selectBarbero.addEventListener('change', () => {
+          cargarDisponibilidadRapida();
+        });
+      }
+      if (inputBuscarServicio) {
+        inputBuscarServicio.addEventListener('input', () => {
+          renderizarOpcionesServicioRapido(inputBuscarServicio.value);
+        });
+      }
+
+      const sesionActual = window.obtenerUsuarioSesion ? window.obtenerUsuarioSesion() : null;
+      const rolActual = sesionActual && sesionActual.rol ? String(sesionActual.rol).toUpperCase() : '';
+      const ocultarAgendamiento = rolActual === 'EMPLEADO' || rolActual === 'ADMIN';
+
+      // Cargar empleados y servicios activos dinámicamente desde el backend
       try {
-        const [empleados, usuarios, servicios] = await Promise.all([
+        const [empleados, servicios] = await Promise.all([
           window.UrbanLookAPI.obtenerEmpleadosActivos().catch(() => []),
-          window.UrbanLookAPI.obtenerUsuarios().catch(() => []),
           window.UrbanLookAPI.obtenerServiciosActivos().catch(() => [])
         ]);
 
-        if (empleados && empleados.length > 0) {
-          const mapaUsers = {};
-          (usuarios || []).forEach(u => { mapaUsers[u.id] = u; });
+        empleadosActivosHome = empleados || [];
 
-          const selectBarbero = document.getElementById('agenda-barbero-select');
-          if (selectBarbero) {
-            selectBarbero.innerHTML = '';
-            empleados.forEach(emp => {
-              const u = mapaUsers[emp.idUsuario];
-              const nombreBarbero = u ? `${u.nombre} ${u.apellido}` : `Barbero #${emp.id}`;
-              const opt = document.createElement('option');
-              opt.value = emp.id;
-              opt.textContent = `${nombreBarbero} (${emp.especialidades || 'General'})`;
-              selectBarbero.appendChild(opt);
+        if (empleadosActivosHome.length > 0) {
+          const gridProfesionales = document.getElementById('profesionales-grid-container');
+          if (gridProfesionales) {
+            const imagenesRespaldo = [
+              './img/barber_andres.jpg',
+              './img/barber_mateo.jpg',
+              './img/barber_sebastian.jpg'
+            ];
+            gridProfesionales.innerHTML = '';
+            empleadosActivosHome.forEach((emp, idx) => {
+              const nombreEmpleado = emp.nombreCompleto || `Empleado #${emp.id}`;
+              const imgSrc = imagenesRespaldo[idx % imagenesRespaldo.length];
+              const entrada = (emp.horaEntrada || '08:00').substring(0, 5);
+              const salida = (emp.horaSalida || '17:00').substring(0, 5);
+              const resumenServicios = (emp.servicios && emp.servicios.length > 0)
+                ? emp.servicios.map(s => s.nombre).join(', ')
+                : (emp.especialidades || 'Sin servicios asignados');
+
+              const col = document.createElement('div');
+              col.className = 'col-12 col-md-6 col-lg-4';
+              col.innerHTML = `
+                <div class="barber-card">
+                  <div class="barber-img-container">
+                    <img src="${imgSrc}" alt="Empleado ${nombreEmpleado}">
+                    <div class="barber-rating-badge">
+                      <i class="bi bi-star-fill"></i>
+                      <i class="bi bi-star-fill"></i>
+                      <i class="bi bi-star-fill"></i>
+                      <i class="bi bi-star-fill"></i>
+                      <i class="bi bi-star-fill"></i> 5.0
+                    </div>
+                  </div>
+                  <div class="barber-info">
+                    <h3 class="barber-name"></h3>
+                    <div class="barber-role">Empleado Urban Look</div>
+                    <p class="barber-desc">Atención personalizada con técnicas modernas y tradicionales de peluquería.</p>
+                    <ul class="barber-specs">
+                      <li><strong>Servicios:</strong> <span class="js-emp-especialidad"></span></li>
+                      <li><strong>Horario:</strong> ${entrada} - ${salida}</li>
+                      <li><strong>Estado:</strong> Disponible</li>
+                    </ul>
+                    ${ocultarAgendamiento ? '' : `
+                    <button type="button" class="btn-gold w-100 mt-auto js-btn-agendar-emp">
+                      Agendar con Empleado
+                    </button>`}
+                  </div>
+                </div>
+              `;
+              col.querySelector('.barber-name').textContent = nombreEmpleado;
+              col.querySelector('.js-emp-especialidad').textContent = resumenServicios;
+              const btnAgendar = col.querySelector('.js-btn-agendar-emp');
+              if (btnAgendar) {
+                btnAgendar.textContent = `Agendar con ${nombreEmpleado.split(' ')[0]}`;
+                btnAgendar.addEventListener('click', () => seleccionarBarberoYAgendar(emp.id));
+              }
+              gridProfesionales.appendChild(col);
             });
           }
         }
 
-        if (servicios && servicios.length > 0) {
-          const selectServicio = document.getElementById('agenda-servicio-select');
-          if (selectServicio) {
-            selectServicio.innerHTML = '';
-            servicios.forEach(s => {
-              const opt = document.createElement('option');
-              opt.value = s.id;
-              const precio = s.precioPromocion || s.precio;
-              opt.textContent = `${s.nombre} ($${Number(precio).toLocaleString('es-CO')})`;
-              selectServicio.appendChild(opt);
-            });
-          }
+        if (servicios && servicios.length > 0 && selectServicio) {
+          serviciosActivosHome = servicios;
+          renderizarOpcionesServicioRapido(inputBuscarServicio ? inputBuscarServicio.value : '');
         }
       } catch (e) {
         console.warn('Usando opciones locales de agendamiento');

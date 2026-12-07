@@ -31,6 +31,9 @@ public class ServiciosEntity {
     @Column(name = "duracionMinutos", nullable = false)
     private Integer duracionMinutos;
 
+    @Column(name = "categoria", length = 60)
+    private String categoria;
+
     @Column(name = "estado", nullable = false)
     private Boolean estado = true;
 
@@ -69,6 +72,12 @@ public class ServiciosEntity {
     }
     public void setDuracionMinutos(Integer duracionMinutos) {
         this.duracionMinutos = duracionMinutos;
+    }
+    public String getCategoria() {
+        return categoria;
+    }
+    public void setCategoria(String categoria) {
+        this.categoria = categoria;
     }
     public Boolean getEstado() {
         return estado;

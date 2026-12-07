@@ -12,30 +12,52 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.sena.adso.peluqueria.adso.entidades.EmpleadosEntity;
-import com.sena.adso.peluqueria.adso.entidades.RolesEntity;
 import com.sena.adso.peluqueria.adso.entidades.UsuariosEntity;
 import com.sena.adso.peluqueria.adso.repositorios.EmpleadosRepository;
-import com.sena.adso.peluqueria.adso.repositorios.RolesRepository;
 import com.sena.adso.peluqueria.adso.repositorios.UsuariosRepository;
 import com.sena.adso.peluqueria.adso.servicios.PasswordService;
+import com.sena.adso.peluqueria.adso.servicios.PermisosService;
+import com.sena.adso.peluqueria.adso.servicios.RecuperacionPasswordService;
+import com.sena.adso.peluqueria.adso.servicios.UsuariosServices;
 
 @RestController
 @RequestMapping("/api/auth")
 public class AuthController {
 
     private final UsuariosRepository usuariosRepository;
-    private final RolesRepository rolesRepository;
     private final EmpleadosRepository empleadosRepository;
     private final PasswordService passwordService;
+    private final UsuariosServices usuariosServices;
+    private final PermisosService permisosService;
+    private final RecuperacionPasswordService recuperacionPasswordService;
 
     public AuthController(UsuariosRepository usuariosRepository,
-                           RolesRepository rolesRepository,
                            EmpleadosRepository empleadosRepository,
-                           PasswordService passwordService) {
+                           PasswordService passwordService,
+                           UsuariosServices usuariosServices,
+                           PermisosService permisosService,
+                           RecuperacionPasswordService recuperacionPasswordService) {
         this.usuariosRepository = usuariosRepository;
-        this.rolesRepository = rolesRepository;
         this.empleadosRepository = empleadosRepository;
         this.passwordService = passwordService;
+        this.usuariosServices = usuariosServices;
+        this.permisosService = permisosService;
+        this.recuperacionPasswordService = recuperacionPasswordService;
+    }
+
+    @PostMapping("/registro")
+    public ResponseEntity<Map<String, Object>> registrarCliente(@RequestBody UsuariosEntity entity) {
+        UsuariosEntity creado = usuariosServices.registrarClientePublico(entity);
+        Map<String, Object> respuesta = new HashMap<>();
+        respuesta.put("id", creado.getId());
+        respuesta.put("usuario", creado.getUser());
+        respuesta.put("correo", creado.getCorreo());
+        respuesta.put("nombre", creado.getNombre());
+        respuesta.put("apellido", creado.getApellido());
+        respuesta.put("idRol", creado.getId_roles());
+        respuesta.put("rol", "CLIENTE");
+        respuesta.put("mensaje", "Cuenta de cliente registrada correctamente.");
+        return ResponseEntity.status(HttpStatus.CREATED).body(respuesta);
     }
 
     @PostMapping("/login")
@@ -44,14 +66,14 @@ public class AuthController {
         String password = credenciales.get("password");
 
         if (usuarioOCorreo == null || usuarioOCorreo.isBlank() || password == null || password.isBlank()) {
-            return ResponseEntity.badRequest().body(Map.of("mensaje", "Debe enviar usuario y password"));
+            return ResponseEntity.badRequest().body(Map.of("mensaje", "Debe enviar usuario/correo y contraseña"));
         }
 
         Optional<UsuariosEntity> usuarioOpt = usuariosRepository.findByUserOrCorreo(usuarioOCorreo.trim());
 
         if (usuarioOpt.isEmpty() || !passwordService.matches(password, usuarioOpt.get().getPassword())) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                    .body(Map.of("mensaje", "Usuario o contraseña incorrectos"));
+                    .body(Map.of("mensaje", "Usuario/correo o contraseña incorrectos"));
         }
 
         UsuariosEntity usuario = usuarioOpt.get();
@@ -62,15 +84,7 @@ public class AuthController {
             usuariosRepository.save(usuario);
         }
 
- 
-        String nombreRol = "CLIENTE";
-        Optional<RolesEntity> rolOpt = rolesRepository.findById(usuario.getId_roles());
-        if (rolOpt.isPresent()) {
-            String nombre = rolOpt.get().getNombre();
-            if (nombre != null && !nombre.isBlank()) {
-                nombreRol = nombre.toUpperCase();
-            }
-        }
+        String nombreRol = permisosService.obtenerNombreRol(usuario);
 
 
         Map<String, Object> respuesta = new HashMap<>();
@@ -90,5 +104,33 @@ public class AuthController {
         }
 
         return ResponseEntity.ok(respuesta);
+    }
+
+    @PostMapping("/recuperar/solicitar")
+    public ResponseEntity<Map<String, String>> solicitarRecuperacion(@RequestBody Map<String, String> payload) {
+        String identificador = payload.get("identificador");
+        if (identificador == null || identificador.isBlank()) {
+            identificador = payload.get("correo");
+        }
+        if (identificador == null || identificador.isBlank()) {
+            identificador = payload.get("usuario");
+        }
+        String mensaje = recuperacionPasswordService.solicitarRecuperacion(identificador);
+        return ResponseEntity.ok(Map.of("mensaje", mensaje));
+    }
+
+    @PostMapping("/recuperar/restablecer")
+    public ResponseEntity<Map<String, String>> restablecerPassword(@RequestBody Map<String, String> payload) {
+        String identificador = payload.get("identificador");
+        if (identificador == null || identificador.isBlank()) {
+            identificador = payload.get("correo");
+        }
+        if (identificador == null || identificador.isBlank()) {
+            identificador = payload.get("usuario");
+        }
+        String codigo = payload.get("codigo");
+        String nuevaPassword = payload.get("nuevaPassword");
+        String mensaje = recuperacionPasswordService.restablecerPassword(identificador, codigo, nuevaPassword);
+        return ResponseEntity.ok(Map.of("mensaje", mensaje));
     }
 }

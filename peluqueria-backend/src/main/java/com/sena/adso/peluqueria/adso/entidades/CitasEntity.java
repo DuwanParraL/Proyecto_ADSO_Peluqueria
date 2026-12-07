@@ -9,6 +9,7 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import jakarta.persistence.Transient;
 
 @Entity 
 @Table (name = "citas")
@@ -35,11 +36,26 @@ public class CitasEntity {
     @Column (name = "hora", nullable = false)
     private LocalTime hora;
 
+    @Column (name = "duracionMinutos", nullable = true)
+    private Integer duracionMinutos;
+
     @Column(name = "estado", nullable = false, length = 50)
     private String estado = "PENDIENTE";
 
     @Column (name = "observaciones", nullable = true, length = 200) 
     private String observaciones;
+
+    @Transient
+    private String nombreCliente;
+
+    @Transient
+    private String usuarioCliente;
+
+    @Transient
+    private String nombreEmpleado;
+
+    @Transient
+    private String nombreServicio;
 
     public Integer getId() {
         return id;
@@ -89,6 +105,14 @@ public class CitasEntity {
         this.hora = hora;
     }
 
+    public Integer getDuracionMinutos() {
+        return duracionMinutos;
+    }
+
+    public void setDuracionMinutos(Integer duracionMinutos) {
+        this.duracionMinutos = duracionMinutos;
+    }
+
     public String getEstado() {
         return estado;
     }
@@ -103,6 +127,38 @@ public class CitasEntity {
 
     public void setObservaciones(String observaciones) {
         this.observaciones = observaciones;
+    }
+
+    public String getNombreCliente() {
+        return nombreCliente;
+    }
+
+    public void setNombreCliente(String nombreCliente) {
+        this.nombreCliente = nombreCliente;
+    }
+
+    public String getUsuarioCliente() {
+        return usuarioCliente;
+    }
+
+    public void setUsuarioCliente(String usuarioCliente) {
+        this.usuarioCliente = usuarioCliente;
+    }
+
+    public String getNombreEmpleado() {
+        return nombreEmpleado;
+    }
+
+    public void setNombreEmpleado(String nombreEmpleado) {
+        this.nombreEmpleado = nombreEmpleado;
+    }
+
+    public String getNombreServicio() {
+        return nombreServicio;
+    }
+
+    public void setNombreServicio(String nombreServicio) {
+        this.nombreServicio = nombreServicio;
     }
 
 

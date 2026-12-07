@@ -8,5 +8,7 @@ import com.sena.adso.peluqueria.adso.entidades.ServiciosEntity;
 
 
 public interface ServiciosRepository extends JpaRepository<ServiciosEntity, Integer> {
-    List<ServiciosEntity>findByEstadoTrue();
+    List<ServiciosEntity> findByEstadoTrue();
+
+    List<ServiciosEntity> findByEstadoTrueOrderByIdAsc();
 }

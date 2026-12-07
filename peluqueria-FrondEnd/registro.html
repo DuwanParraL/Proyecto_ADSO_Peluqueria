@@ -58,12 +58,12 @@
         </div>
 
         <div class="col-12 col-sm-6">
-          <label class="form-label text-warning small fw-bold">Email</label>
-          <input type="email" id="regEmail" class="form-control-dark" placeholder="micompania@correo.com" required>
+          <label class="form-label text-warning small fw-bold">Correo Electrónico</label>
+          <input type="email" id="regEmail" class="form-control-dark" placeholder="ejemplo@correo.com" required>
         </div>
         <div class="col-12 col-sm-6">
-          <label class="form-label text-warning small fw-bold">Nombre de Usuario</label>
-          <input type="text" id="regUser" class="form-control-dark" placeholder="usuario_app" required>
+          <label class="form-label text-warning small fw-bold">Usuario</label>
+          <input type="text" id="regUser" class="form-control-dark" placeholder="Ej: juan_perez" required minlength="3">
         </div>
 
         <div class="col-12 col-sm-6">
@@ -111,6 +111,12 @@
       const password = document.getElementById('regPassword').value;
       const passwordVerify = document.getElementById('regPasswordVerify').value;
 
+      if (!user || user.length < 3 || /\s/.test(user)) {
+        alertBox.className = 'alert alert-danger py-2 small';
+        alertBox.textContent = 'El campo Usuario debe tener al menos 3 caracteres y no contener espacios.';
+        return;
+      }
+
       if (password !== passwordVerify) {
         alertBox.className = 'alert alert-danger py-2 small';
         alertBox.textContent = 'Las contraseñas no coinciden.';
@@ -126,12 +132,11 @@
         identification: identification,
         correo: correo,
         user: user,
-        password: password,
-        id_roles: 1 // Rol CLIENTE por defecto
+        password: password
       };
 
       try {
-        await window.UrbanLookAPI.registrarUsuario(usuarioData);
+        await window.UrbanLookAPI.registrarClientePublico(usuarioData);
         alertBox.className = 'alert alert-success py-2 small';
         alertBox.textContent = '¡Cuenta registrada con éxito en el sistema! Redirigiendo a inicio de sesión...';
         setTimeout(() => {

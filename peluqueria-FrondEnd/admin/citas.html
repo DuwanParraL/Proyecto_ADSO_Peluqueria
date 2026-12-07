@@ -30,6 +30,13 @@
           <a class="nav-link text-light" href="./dias_libres.html">
             <i class="bi bi-calendar-x me-1"></i> Días Libres
           </a>
+          <a class="nav-link text-light" href="./solicitudes.html">
+            <i class="bi bi-bell-fill me-1"></i> Solicitudes
+            <span id="badge-solicitudes-pendientes" class="badge bg-danger ms-1 d-none">0</span>
+          </a>
+          <a class="nav-link text-light" href="./cuentas.html">
+            <i class="bi bi-person-lines-fill me-1"></i> Cuentas Creadas
+          </a>
           <a class="nav-link text-muted" href="../index.html">
             <i class="bi bi-house me-1"></i> Ver Sitio Web
           </a>
@@ -73,7 +80,7 @@
               <th>Fecha</th>
               <th>Hora</th>
               <th>Cliente</th>
-              <th>Barbero Asignado</th>
+              <th>Empleado Asignado</th>
               <th>Servicio</th>
               <th>Observaciones</th>
               <th>Estado</th>
@@ -108,6 +115,9 @@
       }
       cargarCitas();
       actualizarContadorPendientes();
+      if (window.AdminModule.cargarBadgeSolicitudesAdmin) {
+        window.AdminModule.cargarBadgeSolicitudesAdmin();
+      }
     });
 
     async function actualizarContadorPendientes() {
@@ -121,7 +131,7 @@
     }
 
     let mapaUsuarios = {};
-    let mapaBarberos = {};
+    let mapaEmpleados = {};
     let mapaServicios = {};
 
     async function cargarCitas() {
@@ -143,10 +153,10 @@
         mapaServicios = {};
         (servicios || []).forEach(s => { mapaServicios[s.id] = s; });
 
-        mapaBarberos = {};
+        mapaEmpleados = {};
         (empleados || []).forEach(e => {
           const u = mapaUsuarios[e.idUsuario];
-          mapaBarberos[e.id] = u ? `${u.nombre} ${u.apellido}` : `Barbero #${e.id}`;
+          mapaEmpleados[e.id] = u ? `${u.nombre} ${u.apellido}` : `Empleado #${e.id}`;
         });
 
         if (!citas || citas.length === 0) {
@@ -160,18 +170,16 @@
 
         citas.forEach(cita => {
           const tr = document.createElement('tr');
-          let badgeClass = 'bg-warning text-dark';
-          if (cita.estado === 'COMPLETADA') badgeClass = 'bg-success';
-          else if (cita.estado === 'CANCELADA') badgeClass = 'bg-danger';
-          else if (cita.estado === 'EN ATENCION') badgeClass = 'bg-info text-dark';
+          const estado = (cita.estado || 'PENDIENTE').toUpperCase();
+          const badgeClass = window.AdminModule ? window.AdminModule.obtenerBadgeEstado(estado) : 'bg-warning text-dark';
 
           const clienteObj = mapaUsuarios[cita.idCliente];
-          const nombreCliente = clienteObj ? `${clienteObj.nombre} ${clienteObj.apellido}` : `Cliente #${cita.idCliente}`;
-          const usuarioCliente = clienteObj ? `@${clienteObj.user}` : '';
+          const nombreCliente = cita.nombreCliente || (clienteObj ? `${clienteObj.nombre} ${clienteObj.apellido}` : `Cliente #${cita.idCliente}`);
+          const usuarioCliente = cita.usuarioCliente ? `@${cita.usuarioCliente}` : (clienteObj ? `@${clienteObj.user}` : '');
 
-          const nombreBarbero = mapaBarberos[cita.idEmpleado] || `Barbero #${cita.idEmpleado}`;
+          const nombreEmpleado = cita.nombreEmpleado || mapaEmpleados[cita.idEmpleado] || `Empleado #${cita.idEmpleado}`;
           const servicioObj = mapaServicios[cita.idServicio];
-          const nombreServicio = servicioObj ? servicioObj.nombre : `Servicio #${cita.idServicio}`;
+          const nombreServicio = cita.nombreServicio || (servicioObj ? servicioObj.nombre : `Servicio #${cita.idServicio}`);
 
           tr.innerHTML = `
             <td class="cell-id">#${cita.id}</td>
@@ -182,7 +190,7 @@
               <small class="cell-subtext">${usuarioCliente}</small>
             </td>
             <td>
-              <div class="fw-bold text-warning">${nombreBarbero}</div>
+              <div class="fw-bold text-warning">${nombreEmpleado}</div>
             </td>
             <td>
               <span class="badge bg-dark border border-secondary text-light">${nombreServicio}</span>
@@ -190,12 +198,14 @@
             <td class="cell-observaciones">
               <i class="bi bi-chat-left-text text-warning me-1 small"></i>${cita.observaciones || 'Sin notas'}
             </td>
-            <td><span class="badge ${badgeClass}">${cita.estado || 'PENDIENTE'}</span></td>
+            <td><span class="badge ${badgeClass}">${estado}</span></td>
             <td class="text-end">
               <div class="btn-group btn-group-sm">
-                ${cita.estado !== 'COMPLETADA' ? `<button class="btn btn-outline-success" title="Marcar Completada" onclick="cambiarEstado(${cita.id}, 'COMPLETADA')"><i class="bi bi-check-lg"></i></button>` : ''}
-                ${cita.estado !== 'EN ATENCION' && cita.estado !== 'COMPLETADA' ? `<button class="btn btn-outline-info" title="Marcar En Atención" onclick="cambiarEstado(${cita.id}, 'EN ATENCION')"><i class="bi bi-play-fill"></i></button>` : ''}
-                ${cita.estado !== 'CANCELADA' ? `<button class="btn btn-outline-warning" title="Cancelar Cita" onclick="cambiarEstado(${cita.id}, 'CANCELADA')"><i class="bi bi-x-lg"></i></button>` : ''}
+                ${estado === 'PENDIENTE' ? `<button class="btn btn-outline-primary" title="Aceptar Cita" onclick="cambiarEstado(${cita.id}, 'ACEPTADA')"><i class="bi bi-check2-circle"></i></button>` : ''}
+                ${estado === 'PENDIENTE' ? `<button class="btn btn-outline-secondary" title="Rechazar Cita" onclick="cambiarEstado(${cita.id}, 'RECHAZADA')"><i class="bi bi-slash-circle"></i></button>` : ''}
+                ${estado !== 'COMPLETADA' ? `<button class="btn btn-outline-success" title="Marcar Completada" onclick="cambiarEstado(${cita.id}, 'COMPLETADA')"><i class="bi bi-check-lg"></i></button>` : ''}
+                ${estado !== 'EN ATENCION' && estado !== 'COMPLETADA' ? `<button class="btn btn-outline-info" title="Marcar En Atención" onclick="cambiarEstado(${cita.id}, 'EN ATENCION')"><i class="bi bi-play-fill"></i></button>` : ''}
+                ${estado !== 'CANCELADA' ? `<button class="btn btn-outline-warning" title="Cancelar Cita" onclick="cambiarEstado(${cita.id}, 'CANCELADA')"><i class="bi bi-x-lg"></i></button>` : ''}
                 <button class="btn btn-outline-danger" title="Eliminar Cita" onclick="eliminarCita(${cita.id})"><i class="bi bi-trash-fill"></i></button>
               </div>
             </td>

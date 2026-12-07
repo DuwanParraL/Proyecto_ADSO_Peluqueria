@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>URBAN LOOK - Cuentas Creadas</title>
+  <link rel="stylesheet" href="../Librerias/bootstrap/css/bootstrap.min.css">
+  <link rel="stylesheet" href="../css/estilos.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+</head>
+<body class="bg-dark text-light">
+
+  <nav class="navbar navbar-expand-lg navbar-dark bg-black border-bottom border-secondary">
+    <div class="container-fluid px-4">
+      <a class="navbar-brand fw-bold" href="../index.html">
+        URBAN <span class="text-warning">LOOK</span>
+        <small class="fw-normal text-muted" style="font-size: 0.8rem;">| Panel Administrativo</small>
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#adminNavbar">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="adminNavbar">
+        <div class="navbar-nav me-auto">
+          <a class="nav-link text-light" href="./citas.html">
+            <i class="bi bi-calendar2-check me-1"></i> Citas
+          </a>
+          <a class="nav-link text-light" href="./empleados.html">
+            <i class="bi bi-people-fill me-1"></i> Empleados
+          </a>
+          <a class="nav-link text-light" href="./dias_libres.html">
+            <i class="bi bi-calendar-x me-1"></i> Días Libres
+          </a>
+          <a class="nav-link text-light" href="./solicitudes.html">
+            <i class="bi bi-bell-fill me-1"></i> Solicitudes
+            <span id="badge-solicitudes-pendientes" class="badge bg-danger ms-1 d-none">0</span>
+          </a>
+          <a class="nav-link active text-warning fw-bold" href="./cuentas.html">
+            <i class="bi bi-person-lines-fill me-1"></i> Cuentas Creadas
+          </a>
+          <a class="nav-link text-muted" href="../index.html">
+            <i class="bi bi-house me-1"></i> Ver Sitio Web
+          </a>
+        </div>
+        <div class="d-flex align-items-center gap-3">
+          <button onclick="cerrarSesion()" class="btn btn-outline-danger btn-sm">
+            <i class="bi bi-box-arrow-right me-1"></i> Cerrar Sesión
+          </button>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container-fluid px-4 my-4">
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+      <div>
+        <h2 class="fw-bold text-white mb-0">Cuentas Creadas</h2>
+        <p class="text-muted small mb-0">Consulta todas las cuentas registradas en el sistema y crea cuentas exclusivas de Empleado o Administrador</p>
+      </div>
+      <div class="d-flex gap-2">
+        <button class="btn btn-gold btn-sm" onclick="abrirModalCrearCuenta()">
+          <i class="bi bi-person-plus-fill me-1"></i> Crear Cuenta (Empleado / Admin)
+        </button>
+        <button class="btn btn-outline-warning btn-sm" onclick="cargarCuentas()">
+          <i class="bi bi-arrow-clockwise me-1"></i> Actualizar
+        </button>
+      </div>
+    </div>
+
+    <!-- Resumen por rol -->
+    <div class="row g-3 mb-4">
+      <div class="col-6 col-md-3">
+        <div class="card bg-black border border-secondary">
+          <div class="card-body py-3">
+            <small class="text-muted d-block">Total Cuentas</small>
+            <span class="fs-4 fw-bold text-white" id="cnt-total">0</span>
+          </div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="card bg-black border border-secondary">
+          <div class="card-body py-3">
+            <small class="text-muted d-block">Clientes</small>
+            <span class="fs-4 fw-bold text-info" id="cnt-clientes">0</span>
+          </div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="card bg-black border border-secondary">
+          <div class="card-body py-3">
+            <small class="text-muted d-block">Empleados</small>
+            <span class="fs-4 fw-bold text-warning" id="cnt-empleados">0</span>
+          </div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="card bg-black border border-secondary">
+          <div class="card-body py-3">
+            <small class="text-muted d-block">Administradores</small>
+            <span class="fs-4 fw-bold text-danger" id="cnt-admins">0</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card bg-black border border-secondary rounded-3 shadow">
+      <div class="card-header bg-dark border-secondary d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <span class="fw-bold text-warning"><i class="bi bi-people-fill me-2"></i> Directorio de Usuarios</span>
+        <div class="d-flex gap-2 flex-wrap">
+          <input type="text" id="buscador-cuentas" class="form-control form-control-sm bg-dark text-light border-secondary" placeholder="Buscar por nombre, usuario, correo o documento..." style="min-width: 260px;">
+          <select id="filtro-rol-cuentas" class="form-select form-select-sm bg-dark text-light border-secondary" style="width: auto;">
+            <option value="TODOS">Todos los roles</option>
+            <option value="CLIENTE">CLIENTE</option>
+            <option value="EMPLEADO">EMPLEADO</option>
+            <option value="ADMIN">ADMIN</option>
+          </select>
+        </div>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-dark table-hover align-middle mb-0">
+          <thead>
+            <tr class="table-header-dark">
+              <th>ID</th>
+              <th>Nombre Completo</th>
+              <th>Usuario</th>
+              <th>Correo Electrónico</th>
+              <th>Identificación</th>
+              <th>Rol</th>
+            </tr>
+          </thead>
+          <tbody id="tabla-cuentas-body">
+            <tr>
+              <td colspan="6" class="text-center py-4 text-muted">Cargando cuentas...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Crear Cuenta Privilegiada (EMPLEADO / ADMIN) -->
+  <div class="modal fade" id="modalCrearCuenta" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <div class="modal-content bg-dark text-light border border-secondary">
+        <div class="modal-header border-secondary">
+          <h5 class="modal-title text-warning fw-bold"><i class="bi bi-shield-plus me-2"></i>Crear Cuenta de Empleado o Administrador</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <form id="formCrearCuentaAdmin">
+          <div class="modal-body">
+            <div id="cuenta-modal-alert" class="alert d-none py-2 small" role="alert"></div>
+
+            <div class="row g-3">
+              <div class="col-12 col-md-6">
+                <label class="form-label text-warning small fw-bold">Tipo de Cuenta (Rol)</label>
+                <select id="ctaRol" class="form-control-dark" required>
+                  <option value="2">EMPLEADO</option>
+                  <option value="3">ADMIN (Administrativo)</option>
+                </select>
+              </div>
+              <div class="col-12 col-md-6">
+                <label class="form-label text-warning small fw-bold">Identificación</label>
+                <input type="text" id="ctaIdentificacion" class="form-control-dark" placeholder="Número de documento" required>
+              </div>
+
+              <div class="col-12 col-md-6">
+                <label class="form-label text-warning small fw-bold">Nombre</label>
+                <input type="text" id="ctaNombre" class="form-control-dark" placeholder="Ej: Laura" required>
+              </div>
+              <div class="col-12 col-md-6">
+                <label class="form-label text-warning small fw-bold">Apellido</label>
+                <input type="text" id="ctaApellido" class="form-control-dark" placeholder="Ej: Gómez" required>
+              </div>
+
+              <div class="col-12 col-md-6">
+                <label class="form-label text-warning small fw-bold">Usuario (para iniciar sesión)</label>
+                <input type="text" id="ctaUser" class="form-control-dark" placeholder="Ej: laura_empleado" required minlength="3">
+              </div>
+              <div class="col-12 col-md-6">
+                <label class="form-label text-warning small fw-bold">Correo Electrónico</label>
+                <input type="email" id="ctaCorreo" class="form-control-dark" placeholder="correo@urbanlook.com" required>
+              </div>
+
+              <div class="col-12 col-md-6">
+                <label class="form-label text-warning small fw-bold">Contraseña</label>
+                <input type="password" id="ctaPassword" class="form-control-dark" placeholder="Mínimo 4 caracteres" required minlength="4">
+              </div>
+              <div class="col-12 col-md-6">
+                <label class="form-label text-warning small fw-bold">Confirmar Contraseña</label>
+                <input type="password" id="ctaPasswordConfirm" class="form-control-dark" placeholder="Repite la contraseña" required minlength="4">
+              </div>
+            </div>
+
+            <!-- Campos laborales requeridos cuando el rol es EMPLEADO -->
+            <div id="bloque-datos-empleado" class="mt-4 pt-3 border-top border-secondary">
+              <h6 class="text-warning fw-bold mb-3"><i class="bi bi-scissors me-1"></i> Perfil Laboral del Empleado</h6>
+              <div class="row g-3">
+                <div class="col-12">
+                  <label class="form-label text-warning small fw-bold">Servicios que realiza el Empleado</label>
+                  <div id="ctaServiciosCheckboxes" class="p-3 rounded border border-secondary bg-dark">
+                    <small class="text-muted">Cargando servicios activos...</small>
+                  </div>
+                  <small class="text-muted">Selecciona al menos un servicio del catálogo activo.</small>
+                </div>
+                <div class="col-12 col-md-4">
+                  <label class="form-label text-warning small fw-bold">Teléfono</label>
+                  <input type="text" id="ctaTelefono" class="form-control-dark" placeholder="318 000 0000">
+                </div>
+                <div class="col-6 col-md-2">
+                  <label class="form-label text-warning small fw-bold">Entrada</label>
+                  <input type="time" id="ctaHoraEntrada" class="form-control-dark" value="08:00">
+                </div>
+                <div class="col-6 col-md-2">
+                  <label class="form-label text-warning small fw-bold">Salida</label>
+                  <input type="time" id="ctaHoraSalida" class="form-control-dark" value="17:00">
+                </div>
+                <div class="col-6 col-md-2">
+                  <label class="form-label text-warning small fw-bold">Inicio Almuerzo</label>
+                  <input type="time" id="ctaHoraAlmuerzoInicio" class="form-control-dark" value="12:00">
+                </div>
+                <div class="col-6 col-md-2">
+                  <label class="form-label text-warning small fw-bold">Fin Almuerzo</label>
+                  <input type="time" id="ctaHoraAlmuerzoFin" class="form-control-dark" value="13:00">
+                </div>
+                <div class="col-12 d-flex align-items-center pt-1">
+                  <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="ctaActivo" checked>
+                    <label class="form-check-label text-light" for="ctaActivo">Empleado activo para recibir citas</label>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="modal-footer border-secondary">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+            <button type="submit" id="btnGuardarCuentaAdmin" class="btn btn-gold">
+              <i class="bi bi-check-circle-fill me-1"></i> Crear Cuenta
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script src="../Librerias/bootstrap/js/bootstrap.bundle.min.js"></script>
+  <script src="../JavaScript/api.js"></script>
+  <script src="../JavaScript/auth.js"></script>
+  <script src="../JavaScript/admin.js"></script>
+  <script>
+    let cuentasCache = [];
+    let serviciosActivosCache = [];
+
+    document.addEventListener('DOMContentLoaded', () => {
+      if (!window.AdminModule || !window.AdminModule.verificarPermisosAdmin()) return;
+
+      document.getElementById('buscador-cuentas').addEventListener('input', renderizarCuentas);
+      document.getElementById('filtro-rol-cuentas').addEventListener('change', renderizarCuentas);
+      document.getElementById('ctaRol').addEventListener('change', toggleCamposEmpleado);
+
+      toggleCamposEmpleado();
+      cargarServiciosActivos();
+      cargarCuentas();
+      if (window.AdminModule.cargarBadgeSolicitudesAdmin) {
+        window.AdminModule.cargarBadgeSolicitudesAdmin();
+      }
+    });
+
+    async function cargarServiciosActivos() {
+      const contenedor = document.getElementById('ctaServiciosCheckboxes');
+      try {
+        serviciosActivosCache = await window.UrbanLookAPI.obtenerServiciosActivos() || [];
+        renderizarCheckboxesServicios(contenedor, serviciosActivosCache, []);
+      } catch (err) {
+        if (contenedor) {
+          contenedor.innerHTML = `<small class="text-danger">No se pudieron cargar los servicios activos: ${err.message}</small>`;
+        }
+      }
+    }
+
+    function renderizarCheckboxesServicios(contenedor, listaServicios, seleccionados = []) {
+      if (!contenedor || !window.UrbanLookServiciosUI) return;
+      window.UrbanLookServiciosUI.renderizarSelectorCheckboxes(contenedor.id, listaServicios, {
+        seleccionadosIds: seleccionados,
+        claseCheckbox: 'js-cta-srv-cb'
+      });
+    }
+
+    function toggleCamposEmpleado() {
+      const esEmpleado = document.getElementById('ctaRol').value === '2';
+      const bloque = document.getElementById('bloque-datos-empleado');
+      if (bloque) bloque.classList.toggle('d-none', !esEmpleado);
+    }
+
+    function abrirModalCrearCuenta() {
+      const alertBox = document.getElementById('cuenta-modal-alert');
+      if (alertBox) alertBox.className = 'alert d-none py-2 small';
+      document.getElementById('formCrearCuentaAdmin').reset();
+      document.getElementById('ctaRol').value = '2';
+      document.getElementById('ctaHoraEntrada').value = '08:00';
+      document.getElementById('ctaHoraSalida').value = '17:00';
+      document.getElementById('ctaHoraAlmuerzoInicio').value = '12:00';
+      document.getElementById('ctaHoraAlmuerzoFin').value = '13:00';
+      document.getElementById('ctaActivo').checked = true;
+      renderizarCheckboxesServicios(document.getElementById('ctaServiciosCheckboxes'), serviciosActivosCache, []);
+      toggleCamposEmpleado();
+      new bootstrap.Modal(document.getElementById('modalCrearCuenta')).show();
+    }
+
+    async function cargarCuentas() {
+      const tbody = document.getElementById('tabla-cuentas-body');
+      tbody.innerHTML = '<tr><td colspan="6" class="text-center py-4 text-muted">Cargando cuentas...</td></tr>';
+
+      try {
+        cuentasCache = await window.UrbanLookAPI.obtenerUsuarios() || [];
+        actualizarResumenRoles();
+        renderizarCuentas();
+      } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="6" class="text-center py-4 text-danger">Error al cargar cuentas: ${err.message}</td></tr>`;
+      }
+    }
+
+    function resolverRolNombre(u) {
+      if (u.rolNombre) return u.rolNombre.toUpperCase();
+      if (u.id_roles === 3) return 'ADMIN';
+      if (u.id_roles === 2) return 'EMPLEADO';
+      return 'CLIENTE';
+    }
+
+    function actualizarResumenRoles() {
+      let clientes = 0, empleados = 0, admins = 0;
+      cuentasCache.forEach(u => {
+        const rol = resolverRolNombre(u);
+        if (rol === 'ADMIN') admins++;
+        else if (rol === 'EMPLEADO') empleados++;
+        else clientes++;
+      });
+
+      document.getElementById('cnt-total').textContent = String(cuentasCache.length);
+      document.getElementById('cnt-clientes').textContent = String(clientes);
+      document.getElementById('cnt-empleados').textContent = String(empleados);
+      document.getElementById('cnt-admins').textContent = String(admins);
+    }
+
+    function renderizarCuentas() {
+      const tbody = document.getElementById('tabla-cuentas-body');
+      const texto = (document.getElementById('buscador-cuentas').value || '').trim().toLowerCase();
+      const filtroRol = document.getElementById('filtro-rol-cuentas').value;
+
+      const filtrados = cuentasCache.filter(u => {
+        const rol = resolverRolNombre(u);
+        if (filtroRol !== 'TODOS' && rol !== filtroRol) return false;
+        if (!texto) return true;
+        const nombreCompleto = `${u.nombre || ''} ${u.apellido || ''}`.toLowerCase();
+        return nombreCompleto.includes(texto)
+          || (u.user || '').toLowerCase().includes(texto)
+          || (u.correo || '').toLowerCase().includes(texto)
+          || (u.identification || '').toLowerCase().includes(texto);
+      });
+
+      if (filtrados.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" class="text-center py-4 text-muted">No se encontraron cuentas con ese criterio.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = '';
+      filtrados.forEach(u => {
+        const rol = resolverRolNombre(u);
+        const badgeRol = rol === 'ADMIN'
+          ? 'bg-danger'
+          : (rol === 'EMPLEADO' ? 'bg-warning text-dark' : 'bg-info text-dark');
+
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td class="cell-id">#${u.id}</td>
+          <td class="fw-bold text-white js-cta-nombre"></td>
+          <td class="text-warning fw-bold js-cta-user"></td>
+          <td class="text-light js-cta-correo"></td>
+          <td class="text-muted js-cta-doc"></td>
+          <td><span class="badge ${badgeRol}">${rol}</span></td>
+        `;
+        tr.querySelector('.js-cta-nombre').textContent = `${u.nombre || ''} ${u.apellido || ''}`.trim();
+        tr.querySelector('.js-cta-user').textContent = `@${u.user || ''}`;
+        tr.querySelector('.js-cta-correo').textContent = u.correo || '-';
+        tr.querySelector('.js-cta-doc').textContent = u.identification || '-';
+        tbody.appendChild(tr);
+      });
+    }
+
+    document.getElementById('formCrearCuentaAdmin').addEventListener('submit', async function (e) {
+      e.preventDefault();
+      const alertBox = document.getElementById('cuenta-modal-alert');
+      const btn = document.getElementById('btnGuardarCuentaAdmin');
+
+      const mostrarAlerta = (tipo, msg) => {
+        alertBox.className = `alert alert-${tipo} py-2 small`;
+        alertBox.textContent = msg;
+      };
+      alertBox.className = 'alert d-none py-2 small';
+
+      const idRol = parseInt(document.getElementById('ctaRol').value, 10);
+      const user = document.getElementById('ctaUser').value.trim();
+      const password = document.getElementById('ctaPassword').value;
+      const passwordConfirm = document.getElementById('ctaPasswordConfirm').value;
+
+      if (!user || user.length < 3 || /\s/.test(user)) {
+        mostrarAlerta('danger', 'El usuario debe tener al menos 3 caracteres y no contener espacios.');
+        return;
+      }
+      if (password !== passwordConfirm) {
+        mostrarAlerta('danger', 'Las contraseñas no coinciden.');
+        return;
+      }
+
+      const payload = {
+        id_roles: idRol,
+        nombre: document.getElementById('ctaNombre').value.trim(),
+        apellido: document.getElementById('ctaApellido').value.trim(),
+        identification: document.getElementById('ctaIdentificacion').value.trim(),
+        correo: document.getElementById('ctaCorreo').value.trim(),
+        user: user,
+        password: password
+      };
+
+      if (idRol === 2) {
+        const serviciosIds = window.UrbanLookServiciosUI.obtenerSeleccionadosCheckboxes('ctaServiciosCheckboxes');
+        if (serviciosIds.length === 0) {
+          mostrarAlerta('danger', 'Debes seleccionar al menos un servicio para la cuenta de EMPLEADO.');
+          return;
+        }
+        payload.serviciosIds = serviciosIds;
+        payload.telefono = document.getElementById('ctaTelefono').value.trim();
+        payload.horaEntrada = document.getElementById('ctaHoraEntrada').value;
+        payload.horaSalida = document.getElementById('ctaHoraSalida').value;
+        payload.horaAlmuerzoInicio = document.getElementById('ctaHoraAlmuerzoInicio').value || '12:00';
+        payload.horaAlmuerzoFin = document.getElementById('ctaHoraAlmuerzoFin').value || '13:00';
+        payload.activo = document.getElementById('ctaActivo').checked;
+      }
+
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span> Creando cuenta...';
+
+      try {
+        await window.UrbanLookAPI.crearCuentaAdmin(payload);
+        const modalEl = document.getElementById('modalCrearCuenta');
+        bootstrap.Modal.getInstance(modalEl)?.hide();
+        await cargarCuentas();
+        alert(`✅ Cuenta @${user} creada correctamente.`);
+      } catch (err) {
+        mostrarAlerta('danger', err.message || 'No se pudo crear la cuenta.');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="bi bi-check-circle-fill me-1"></i> Crear Cuenta';
+      }
+    });
+  </script>
+</body>
+</html>

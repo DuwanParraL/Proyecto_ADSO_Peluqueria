@@ -25,7 +25,7 @@
       </a>
       <div class="d-flex align-items-center gap-3">
         <span id="user-greeting" class="text-warning small d-none d-sm-inline"></span>
-        <a href="./agendar.html" class="btn btn-warning btn-sm fw-bold">
+        <a href="./agendar.html" id="btn-catalogo-agendar" class="btn btn-warning btn-sm fw-bold">
           <i class="bi bi-calendar-plus me-1"></i> Agendar Cita
         </a>
         <a href="../index.html" class="btn btn-outline-secondary btn-sm">
@@ -41,12 +41,38 @@
   <header class="py-5 text-center">
     <div class="container">
       <h1 class="fw-bold section-header-title mb-2">Nuestros Cortes y Servicios</h1>
-      <p class="lead text-muted">Selecciona tu estilo preferido y agenda tu turno con nuestros barberos expertos.</p>
+      <p id="catalogo-subtitulo" class="lead text-muted">Selecciona tu estilo preferido y agenda tu turno con nuestros empleados.</p>
     </div>
   </header>
 
   <main class="container mb-5">
-    <!-- Contenedor dinámico de servicios -->
+    <!-- Buscador y filtros reales -->
+    <div class="row justify-content-center mb-3">
+      <div class="col-12 col-md-8 col-lg-6">
+        <div class="input-group">
+          <span class="input-group-text bg-dark border-secondary text-warning"><i class="bi bi-search"></i></span>
+          <input type="text" id="catalogo-buscador" class="form-control-dark" placeholder="Buscar servicio por nombre o descripción...">
+          <button type="button" id="btn-limpiar-busqueda-catalogo" class="btn btn-outline-secondary d-none" title="Limpiar búsqueda">
+            <i class="bi bi-x-lg"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="category-pills mb-4" id="catalogo-category-pills">
+      <button type="button" class="category-pill-btn active">Todos</button>
+    </div>
+
+    <div id="catalogo-empty-state" class="glass-box text-center py-5 d-none">
+      <i class="bi bi-search fs-1 text-warning d-block mb-2"></i>
+      <h5 class="text-white fw-bold">No encontramos servicios con ese criterio</h5>
+      <p class="text-muted small mb-3">Prueba otra palabra o limpia los filtros activos.</p>
+      <button type="button" id="btn-reset-filtros-catalogo" class="btn btn-outline-warning btn-sm">
+        <i class="bi bi-arrow-counterclockwise me-1"></i> Limpiar filtros
+      </button>
+    </div>
+
+    <!-- Contenedor dinámico de servicios desde MySQL -->
     <div class="row g-4" id="catalogo-servicios-container">
       <div class="col-12 text-center py-5">
         <div class="spinner-border text-warning" role="status">
@@ -61,12 +87,61 @@
   <script src="../JavaScript/api.js"></script>
   <script src="../JavaScript/auth.js"></script>
   <script>
+    let puedeAgendarCliente = true;
+    let catalogoServicios = [];
+    let categoriaActiva = 'all';
+    let textoBusqueda = '';
+
     document.addEventListener('DOMContentLoaded', async () => {
-      // Mostrar saludo de usuario si está autenticado
       const sesion = window.obtenerUsuarioSesion ? window.obtenerUsuarioSesion() : null;
       const greetingEl = document.getElementById('user-greeting');
       if (sesion && greetingEl) {
         greetingEl.textContent = `Hola, ${sesion.nombreCompleto || sesion.usuario}`;
+      }
+
+      const rol = (sesion && sesion.rol ? String(sesion.rol) : '').toUpperCase();
+      puedeAgendarCliente = rol !== 'EMPLEADO' && rol !== 'ADMIN';
+
+      if (!puedeAgendarCliente) {
+        const btnHeaderAgendar = document.getElementById('btn-catalogo-agendar');
+        if (btnHeaderAgendar) btnHeaderAgendar.classList.add('d-none');
+        const subEl = document.getElementById('catalogo-subtitulo');
+        if (subEl) subEl.textContent = 'Consulta informativa del catálogo de servicios disponibles.';
+      }
+
+      const searchInput = document.getElementById('catalogo-buscador');
+      const clearBtn = document.getElementById('btn-limpiar-busqueda-catalogo');
+      const resetBtn = document.getElementById('btn-reset-filtros-catalogo');
+
+      if (searchInput) {
+        searchInput.addEventListener('input', () => {
+          textoBusqueda = searchInput.value || '';
+          if (clearBtn) clearBtn.classList.toggle('d-none', !textoBusqueda.trim());
+          renderizarServiciosFiltrados();
+        });
+      }
+
+      if (clearBtn) {
+        clearBtn.addEventListener('click', () => {
+          textoBusqueda = '';
+          if (searchInput) {
+            searchInput.value = '';
+            searchInput.focus();
+          }
+          clearBtn.classList.add('d-none');
+          renderizarServiciosFiltrados();
+        });
+      }
+
+      if (resetBtn) {
+        resetBtn.addEventListener('click', () => {
+          categoriaActiva = 'all';
+          textoBusqueda = '';
+          if (searchInput) searchInput.value = '';
+          if (clearBtn) clearBtn.classList.add('d-none');
+          renderizarPillsCategorias();
+          renderizarServiciosFiltrados();
+        });
       }
 
       await cargarCatalogoServicios();
@@ -75,60 +150,120 @@
     async function cargarCatalogoServicios() {
       const container = document.getElementById('catalogo-servicios-container');
       try {
-        const servicios = await window.UrbanLookAPI.obtenerServiciosActivos();
-        if (servicios && Array.isArray(servicios) && servicios.length > 0) {
-          renderizarServicios(servicios);
-          return;
-        }
+        catalogoServicios = await window.UrbanLookAPI.obtenerServiciosActivos() || [];
+        renderizarPillsCategorias();
+        renderizarServiciosFiltrados();
       } catch (err) {
-        console.warn('No se pudieron obtener servicios del backend, usando catálogo base.', err);
+        container.innerHTML = `
+          <div class="col-12">
+            <div class="alert alert-danger text-center">
+              No se pudieron cargar los servicios desde el servidor: ${err.message}
+            </div>
+          </div>
+        `;
       }
-
-      // Catálogo base de respaldo si la base de datos no tiene filas
-      renderizarServicios([
-        { id: 1, nombre: 'Corte Clásico + Barba', descripcion: 'Perfilado con navaja, toalla caliente y lavado con productos prémium.', precio: 35000, precioPromocion: 29750, duracionMinutos: 60 },
-        { id: 2, nombre: 'Fade / Degradado', descripcion: 'Corte moderno de transición milimétrica con tijera y máquina.', precio: 22000, precioPromocion: 22000, duracionMinutos: 45 },
-        { id: 3, nombre: 'Rapado Uniforme', descripcion: 'Ejecutado con máquina para un acabado limpio y parejo. Incluye cerquillo.', precio: 18000, precioPromocion: 18000, duracionMinutos: 20 },
-        { id: 4, nombre: 'Corte Niño (1 a 12 años)', descripcion: 'Atención con paciencia y técnicas adaptadas para los más pequeños.', precio: 20000, precioPromocion: 20000, duracionMinutos: 30 },
-        { id: 5, nombre: 'Perfilado de Barba Spa', descripcion: 'Recorte de volumen, alineado a navaja, doble toalla caliente con aceites.', precio: 18000, precioPromocion: 18000, duracionMinutos: 30 },
-        { id: 6, nombre: 'Diseño de Cejas', descripcion: 'Limpieza y perfilado natural con navaja y tijera.', precio: 12000, precioPromocion: 12000, duracionMinutos: 15 },
-        { id: 7, nombre: 'Facial Vapor de Ozono', descripcion: 'Apertura de poros con vapor ozonizado, exfoliación y mascarilla de carbón.', precio: 35000, precioPromocion: 35000, duracionMinutos: 35 },
-        { id: 8, nombre: 'Alisado Capilar Keratina', descripcion: 'Tratamiento técnico anti-frizz para controlar cabellos rebeldes y ondulados.', precio: 57000, precioPromocion: 57000, duracionMinutos: 60 },
-        { id: 9, nombre: 'Tinte / Camuflaje de Canas', descripcion: 'Aplicación de color natural con tratamiento hidratante capilar.', precio: 45000, precioPromocion: 45000, duracionMinutos: 30 }
-      ]);
     }
 
-    function renderizarServicios(lista) {
+    function renderizarPillsCategorias() {
+      const pills = document.getElementById('catalogo-category-pills');
+      if (!pills) return;
+
+      const normalizar = (t) => window.UrbanLookServiciosUI.normalizarTexto(t);
+      const categorias = [];
+      const vistas = new Set();
+
+      catalogoServicios.forEach(s => {
+        const cat = (s.categoria && String(s.categoria).trim()) || 'General';
+        const key = normalizar(cat);
+        if (!vistas.has(key)) {
+          vistas.add(key);
+          categorias.push({ key, label: cat });
+        }
+      });
+
+      const hayPromos = catalogoServicios.some(s => window.UrbanLookServiciosUI.calcularPrecio(s).tienePromo);
+
+      pills.innerHTML = '';
+      const agregarPill = (val, label) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `category-pill-btn${categoriaActiva === val ? ' active' : ''}`;
+        btn.textContent = label;
+        btn.addEventListener('click', () => {
+          categoriaActiva = val;
+          renderizarPillsCategorias();
+          renderizarServiciosFiltrados();
+        });
+        pills.appendChild(btn);
+      };
+
+      agregarPill('all', 'Todos');
+      categorias.forEach(c => agregarPill(c.key, c.label));
+      if (hayPromos) agregarPill('promos', 'Promociones');
+    }
+
+    function renderizarServiciosFiltrados() {
       const container = document.getElementById('catalogo-servicios-container');
+      const emptyState = document.getElementById('catalogo-empty-state');
+      const normalizar = (t) => window.UrbanLookServiciosUI.normalizarTexto(t);
+      const q = normalizar(textoBusqueda);
+
+      const lista = catalogoServicios.filter(item => {
+        const catKey = normalizar((item.categoria && String(item.categoria).trim()) || 'General');
+        const { tienePromo } = window.UrbanLookServiciosUI.calcularPrecio(item);
+
+        if (categoriaActiva === 'promos') {
+          if (!tienePromo) return false;
+        } else if (categoriaActiva !== 'all' && catKey !== categoriaActiva) {
+          return false;
+        }
+
+        if (q) {
+          const texto = normalizar(`${item.nombre || ''} ${item.descripcion || ''} ${item.categoria || ''}`);
+          if (!texto.includes(q)) return false;
+        }
+        return true;
+      });
+
       container.innerHTML = '';
 
+      if (lista.length === 0) {
+        if (emptyState) emptyState.classList.remove('d-none');
+        return;
+      }
+      if (emptyState) emptyState.classList.add('d-none');
+
       lista.forEach(item => {
-        const tienePromo = item.precioPromocion && item.precioPromocion < item.precio;
-        const precioFinal = tienePromo ? item.precioPromocion : item.precio;
-        const formatoPrecio = Number(precioFinal).toLocaleString('es-CO');
-        const formatoOld = tienePromo ? `$${Number(item.precio).toLocaleString('es-CO')}` : '';
+        const { tienePromo, precioBase, precioVigente, porcentajeDescuento } = window.UrbanLookServiciosUI.calcularPrecio(item);
 
         const col = document.createElement('div');
         col.className = 'col-12 col-md-6 col-lg-4';
         col.innerHTML = `
           <div class="glass-box h-100 p-4 d-flex flex-column position-relative">
-            ${tienePromo ? '<span class="service-badge-promo">PROMO</span>' : ''}
-            <h4 class="fw-bold text-white mb-2">${item.nombre}</h4>
+            ${tienePromo ? `<span class="service-badge-promo">${porcentajeDescuento}% OFF</span>` : ''}
+            <h4 class="fw-bold text-white mb-2 js-cat-nombre"></h4>
             <div class="text-warning small mb-3">
               <i class="bi bi-clock me-1"></i> ${item.duracionMinutos || 30} min
+              ${item.categoria ? `<span class="badge bg-dark border border-secondary text-light ms-2 js-cat-badge"></span>` : ''}
             </div>
-            <p class="text-muted flex-grow-1 small">${item.descripcion || 'Servicio profesional de barbería.'}</p>
+            <p class="text-muted flex-grow-1 small js-cat-desc"></p>
             <div class="d-flex justify-content-between align-items-center mt-3 pt-3 border-top border-secondary">
               <div>
-                ${tienePromo ? `<span class="text-decoration-line-through text-muted small d-block">${formatoOld}</span>` : ''}
-                <span class="fs-4 fw-bold text-warning">$${formatoPrecio}</span>
+                ${tienePromo ? `<span class="text-decoration-line-through text-muted small d-block">$${precioBase.toLocaleString('es-CO')}</span>` : ''}
+                <span class="fs-4 fw-bold text-warning">$${precioVigente.toLocaleString('es-CO')}</span>
               </div>
-              <a href="./agendar.html?servicio=${item.id}" class="btn btn-gold btn-sm px-3">
-                <i class="bi bi-calendar2-check me-1"></i> Agendar
-              </a>
+              ${puedeAgendarCliente
+                ? `<a href="./agendar.html?servicio=${item.id}" class="btn btn-gold btn-sm px-3">
+                    <i class="bi bi-calendar2-check me-1"></i> Agendar
+                  </a>`
+                : '<span class="badge bg-secondary">Solo informativo</span>'}
             </div>
           </div>
         `;
+        col.querySelector('.js-cat-nombre').textContent = item.nombre || 'Servicio';
+        const badgeCat = col.querySelector('.js-cat-badge');
+        if (badgeCat) badgeCat.textContent = item.categoria;
+        col.querySelector('.js-cat-desc').textContent = item.descripcion || 'Servicio de peluquería.';
         container.appendChild(col);
       });
     }

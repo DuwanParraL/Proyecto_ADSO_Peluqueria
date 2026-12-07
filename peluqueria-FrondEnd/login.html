@@ -28,16 +28,16 @@
     </div>
 
     <h2 class="modal-title-custom">INICIO DE SESIÓN</h2>
-    <p class="modal-subtitle-custom">Ingresa con tu usuario o correo institucional y contraseña</p>
+    <p class="modal-subtitle-custom">Ingresa con tu usuario o correo electrónico y contraseña</p>
 
     <div id="login-error-msg" class="alert alert-danger d-none py-2 small" role="alert"></div>
 
     <form id="formLogin">
       <div class="mb-3">
-        <label for="usuario" class="form-label text-warning small fw-bold">Email / Usuario</label>
+        <label for="usuario" class="form-label text-warning small fw-bold">Usuario o correo electrónico</label>
         <div class="input-group">
           <span class="input-group-text bg-dark border-secondary text-warning"><i class="bi bi-person-fill"></i></span>
-          <input type="text" class="form-control-dark" id="usuario" placeholder="correo@correo.com o nombre de usuario" required autofocus>
+          <input type="text" class="form-control-dark" id="usuario" placeholder="usuario o correo@ejemplo.com" required autofocus>
         </div>
       </div>
 
@@ -54,7 +54,7 @@
           <input class="form-check-input" type="checkbox" id="recordarmeCheck" checked>
           <label class="form-check-label text-light" for="recordarmeCheck">Recordarme</label>
         </div>
-        <a href="#" onclick="alert('Por favor contacta al administrador del sistema para el restablecimiento de tu contraseña.'); return false;">¿Olvidaste tu contraseña?</a>
+        <a href="#" class="btn-open-recuperar">¿Olvidaste tu contraseña?</a>
       </div>
 
       <button type="submit" class="btn-gold w-100 py-2 fs-6 mb-3">
@@ -62,6 +62,56 @@
       </button>
       <a href="./registro.html" class="btn btn-outline-warning w-100 py-2 fs-6 text-uppercase fw-bold text-center d-block">REGISTRARME</a>
     </form>
+  </div>
+
+  <!-- Modal Recuperación de Contraseña (2 Pasos) -->
+  <div id="modal-recuperar" class="modal-backdrop-custom">
+    <div class="modal-card-custom">
+      <button type="button" class="btn-close-modal btn-close-recuperar" title="Cerrar">&times;</button>
+
+      <h3 class="modal-title-custom">Recuperar Clave</h3>
+      <p class="modal-subtitle-custom">Recibe un código temporal en tu correo Gmail registrado</p>
+
+      <div id="rec-alert" class="alert d-none py-2 small" role="alert"></div>
+
+      <!-- Paso 1: Solicitar código -->
+      <form id="formRecuperarSolicitar">
+        <div class="mb-3">
+          <label for="recIdentificador" class="form-label text-warning small fw-bold">Usuario o correo electrónico</label>
+          <div class="input-group">
+            <span class="input-group-text bg-dark border-secondary text-warning"><i class="bi bi-envelope-fill"></i></span>
+            <input type="text" class="form-control-dark" id="recIdentificador" placeholder="usuario o correo@gmail.com" required>
+          </div>
+          <small class="text-muted">Te enviaremos un código de 6 dígitos válido por 15 minutos.</small>
+        </div>
+        <button type="submit" id="btnRecEnviar" class="btn-gold w-100 py-2 fs-6">
+          <i class="bi bi-send-fill me-1"></i> Enviar código al correo
+        </button>
+      </form>
+
+      <!-- Paso 2: Validar código y asignar nueva contraseña -->
+      <form id="formRecuperarRestablecer" class="d-none">
+        <div class="mb-3">
+          <small class="text-light d-block mb-2">Cuenta: <strong id="recCuentaResumen" class="text-warning"></strong></small>
+          <label for="recCodigo" class="form-label text-warning small fw-bold">Código de 6 dígitos</label>
+          <input type="text" class="form-control-dark" id="recCodigo" placeholder="Ej: 123456" maxlength="10" required>
+        </div>
+        <div class="mb-3">
+          <label for="recNuevaPassword" class="form-label text-warning small fw-bold">Nueva contraseña</label>
+          <input type="password" class="form-control-dark" id="recNuevaPassword" placeholder="Mínimo 4 caracteres" required minlength="4">
+        </div>
+        <div class="mb-3">
+          <label for="recConfirmarPassword" class="form-label text-warning small fw-bold">Confirmar contraseña</label>
+          <input type="password" class="form-control-dark" id="recConfirmarPassword" placeholder="Repite tu nueva contraseña" required minlength="4">
+        </div>
+        <button type="submit" id="btnRecRestablecer" class="btn-gold w-100 py-2 fs-6 mb-2">
+          <i class="bi bi-shield-lock-fill me-1"></i> Restablecer contraseña
+        </button>
+        <button type="button" id="btn-rec-volver-paso1" class="btn btn-outline-secondary w-100 btn-sm">
+          Solicitar otro código / cambiar cuenta
+        </button>
+      </form>
+    </div>
   </div>
 
   <script src="./Librerias/bootstrap/js/bootstrap.bundle.min.js"></script>

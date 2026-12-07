@@ -3,6 +3,18 @@
    Gestión de vistas, pestañas, modales y selección de citas
   */
 
+function esRolSinAgendamiento() {
+  try {
+    const raw = localStorage.getItem('usuarioActivo');
+    if (!raw) return false;
+    const sesion = JSON.parse(raw);
+    const rol = (sesion && sesion.rol ? String(sesion.rol) : '').toUpperCase();
+    return rol === 'EMPLEADO' || rol === 'ADMIN';
+  } catch (e) {
+    return false;
+  }
+}
+
 document.addEventListener('DOMContentLoaded', () => {
   initNavigation();
   initServicesFilter();
@@ -41,6 +53,9 @@ function initNavigation() {
     link.addEventListener('click', (e) => {
       e.preventDefault();
       const targetId = link.getAttribute('data-target');
+      if (targetId === 'section-agendar' && esRolSinAgendamiento()) {
+        return;
+      }
 
       // Remover activo de todos los links
       navLinks.forEach(l => l.classList.remove('active'));
@@ -63,6 +78,7 @@ function initNavigation() {
   const heroBtnAgenda = document.getElementById('hero-btn-agenda');
   if (heroBtnAgenda) {
     heroBtnAgenda.addEventListener('click', () => {
+      if (esRolSinAgendamiento()) return;
       const agendaTab = document.querySelector('[data-target="section-agendar"]');
       if (agendaTab) agendaTab.click();
     });
@@ -81,87 +97,250 @@ function initNavigation() {
 }
 
 // ---------------------------------------------------------
-// 2. FILTRO DE CATEGORÍAS DE SERVICIOS
+// 2. VITRINA DINÁMICA, BUSCADOR Y FILTROS DE SERVICIOS
 // ---------------------------------------------------------
-function initServicesFilter() {
-  const filterBtns = document.querySelectorAll('.category-pill-btn');
-  const serviceCards = document.querySelectorAll('.service-card-item');
+let catalogoServiciosHome = [];
+let categoriaActivaHome = 'all';
+let textoBusquedaHome = '';
+let servicioSeleccionadoHome = null;
 
-  filterBtns.forEach(btn => {
-    btn.addEventListener('click', () => {
-      filterBtns.forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
+async function initServicesFilter() {
+  const grid = document.getElementById('services-grid-container');
+  const pillsContainer = document.getElementById('servicios-category-pills');
+  const searchInput = document.getElementById('servicios-buscador');
+  const clearSearchBtn = document.getElementById('btn-limpiar-busqueda-servicios');
+  const resetFiltersBtn = document.getElementById('btn-reset-filtros-servicios');
 
-      const category = btn.getAttribute('data-category');
+  if (!grid) return;
 
-      serviceCards.forEach(card => {
-        if (category === 'all' || card.getAttribute('data-category') === category) {
-          card.style.display = 'block';
-          card.style.animation = 'fadeIn 0.3s ease';
-        } else {
-          card.style.display = 'none';
-        }
-      });
+  const limpiarFiltros = () => {
+    categoriaActivaHome = 'all';
+    textoBusquedaHome = '';
+    if (searchInput) searchInput.value = '';
+    if (clearSearchBtn) clearSearchBtn.classList.add('d-none');
+    renderizarPillsServiciosHome();
+    renderizarTarjetasServiciosHome();
+  };
+
+  if (searchInput) {
+    searchInput.addEventListener('input', () => {
+      textoBusquedaHome = searchInput.value || '';
+      if (clearSearchBtn) {
+        clearSearchBtn.classList.toggle('d-none', !textoBusquedaHome.trim());
+      }
+      renderizarTarjetasServiciosHome();
     });
+  }
+
+  if (clearSearchBtn) {
+    clearSearchBtn.addEventListener('click', () => {
+      textoBusquedaHome = '';
+      if (searchInput) {
+        searchInput.value = '';
+        searchInput.focus();
+      }
+      clearSearchBtn.classList.add('d-none');
+      renderizarTarjetasServiciosHome();
+    });
+  }
+
+  if (resetFiltersBtn) {
+    resetFiltersBtn.addEventListener('click', limpiarFiltros);
+  }
+
+  try {
+    catalogoServiciosHome = (window.UrbanLookAPI ? await window.UrbanLookAPI.obtenerServiciosActivos() : []) || [];
+  } catch (err) {
+    catalogoServiciosHome = [];
+    grid.innerHTML = `
+      <div class="col-12 text-center py-4 text-danger">
+        <i class="bi bi-exclamation-triangle fs-4 d-block mb-1"></i>
+        No se pudieron cargar los servicios desde el servidor.
+      </div>
+    `;
+    return;
+  }
+
+  renderizarPillsServiciosHome(pillsContainer);
+  renderizarTarjetasServiciosHome();
+}
+
+function renderizarPillsServiciosHome() {
+  const pillsContainer = document.getElementById('servicios-category-pills');
+  if (!pillsContainer) return;
+
+  const categorias = [];
+  const vistas = new Set();
+  catalogoServiciosHome.forEach(s => {
+    const cat = (s.categoria && String(s.categoria).trim()) || 'General';
+    const key = window.UrbanLookServiciosUI
+      ? window.UrbanLookServiciosUI.normalizarTexto(cat)
+      : cat.toLowerCase();
+    if (!vistas.has(key)) {
+      vistas.add(key);
+      categorias.push({ key, label: cat });
+    }
+  });
+
+  const hayPromos = catalogoServiciosHome.some(s => {
+    const calc = window.UrbanLookServiciosUI
+      ? window.UrbanLookServiciosUI.calcularPrecio(s)
+      : { tienePromo: false };
+    return calc.tienePromo;
+  });
+
+  pillsContainer.innerHTML = '';
+
+  const crearPill = (valor, etiqueta) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = `category-pill-btn${categoriaActivaHome === valor ? ' active' : ''}`;
+    btn.textContent = etiqueta;
+    btn.addEventListener('click', () => {
+      categoriaActivaHome = valor;
+      renderizarPillsServiciosHome();
+      renderizarTarjetasServiciosHome();
+    });
+    pillsContainer.appendChild(btn);
+  };
+
+  crearPill('all', 'Todos');
+  categorias.forEach(c => crearPill(c.key, c.label));
+  if (hayPromos) {
+    crearPill('promos', 'Promociones');
+  }
+}
+
+function renderizarTarjetasServiciosHome() {
+  const grid = document.getElementById('services-grid-container');
+  const emptyState = document.getElementById('servicios-empty-state');
+  if (!grid) return;
+
+  const normalizar = window.UrbanLookServiciosUI
+    ? (t) => window.UrbanLookServiciosUI.normalizarTexto(t)
+    : (t) => String(t || '').toLowerCase().trim();
+  const calcularPrecio = window.UrbanLookServiciosUI
+    ? (s) => window.UrbanLookServiciosUI.calcularPrecio(s)
+    : (s) => ({ tienePromo: false, precioBase: Number(s.precio || 0), precioVigente: Number(s.precio || 0), porcentajeDescuento: 0 });
+
+  const q = normalizar(textoBusquedaHome);
+  const ocultarSeleccion = esRolSinAgendamiento();
+
+  const filtrados = catalogoServiciosHome.filter(s => {
+    const catKey = normalizar((s.categoria && String(s.categoria).trim()) || 'General');
+    const { tienePromo } = calcularPrecio(s);
+
+    if (categoriaActivaHome === 'promos') {
+      if (!tienePromo) return false;
+    } else if (categoriaActivaHome !== 'all' && catKey !== categoriaActivaHome) {
+      return false;
+    }
+
+    if (q) {
+      const textoServicio = normalizar(`${s.nombre || ''} ${s.descripcion || ''} ${s.categoria || ''}`);
+      if (!textoServicio.includes(q)) return false;
+    }
+    return true;
+  });
+
+  grid.innerHTML = '';
+
+  if (filtrados.length === 0) {
+    if (emptyState) emptyState.classList.remove('d-none');
+    return;
+  }
+
+  if (emptyState) emptyState.classList.add('d-none');
+
+  filtrados.forEach(s => {
+    const { tienePromo, precioBase, precioVigente, porcentajeDescuento } = calcularPrecio(s);
+    const estaSeleccionado = servicioSeleccionadoHome && servicioSeleccionadoHome.id === s.id;
+
+    const col = document.createElement('div');
+    col.className = 'col-12 col-md-6 col-lg-4 service-card-item';
+    col.innerHTML = `
+      <div class="service-card${estaSeleccionado ? ' selected' : ''}">
+        ${tienePromo ? `<span class="service-badge-promo">${porcentajeDescuento}% OFF</span>` : ''}
+        <h3 class="service-title"></h3>
+        <div class="service-meta">
+          <span class="service-duration"><i class="bi bi-clock me-1"></i> ${s.duracionMinutos || 30} min</span>
+          <div>
+            ${tienePromo ? `<span class="service-old-price">$${precioBase.toLocaleString('es-CO')}</span>` : ''}
+            <span class="service-price">$${precioVigente.toLocaleString('es-CO')}</span>
+          </div>
+        </div>
+        <p class="service-desc"></p>
+        ${ocultarSeleccion ? '' : `<button type="button" class="btn-select-service">${estaSeleccionado ? '✓ Seleccionado' : 'Seleccionar'}</button>`}
+      </div>
+    `;
+
+    col.querySelector('.service-title').textContent = s.nombre || 'Servicio';
+    col.querySelector('.service-desc').textContent = s.descripcion || 'Servicio de peluquería.';
+
+    const btnSel = col.querySelector('.btn-select-service');
+    if (btnSel) {
+      btnSel.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (esRolSinAgendamiento()) {
+          alert('Solo los clientes pueden seleccionar servicios para agendar citas.');
+          return;
+        }
+        if (servicioSeleccionadoHome && servicioSeleccionadoHome.id === s.id) {
+          servicioSeleccionadoHome = null;
+        } else {
+          servicioSeleccionadoHome = {
+            id: s.id,
+            name: s.nombre,
+            price: precioVigente
+          };
+        }
+        actualizarBarraServicioSeleccionado();
+        renderizarTarjetasServiciosHome();
+      });
+    }
+
+    grid.appendChild(col);
   });
 }
 
 // ---------------------------------------------------------
-// 3. SELECCIÓN DINÁMICA DE SERVICIOS Y BARRA FLOTANTE
+// 3. SELECCIÓN DE SERVICIO (1 POR CITA) Y BARRA FLOTANTE
 // ---------------------------------------------------------
-let selectedServices = [];
-
-function initServiceSelection() {
-  const selectBtns = document.querySelectorAll('.btn-select-service');
+function actualizarBarraServicioSeleccionado() {
   const floatingBar = document.getElementById('floating-cart-bar');
   const countLabel = document.getElementById('cart-service-count');
   const totalLabel = document.getElementById('cart-total-price');
-  const btnNext = document.getElementById('cart-btn-next');
 
-  selectBtns.forEach(btn => {
-    btn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      const card = btn.closest('.service-card');
-      const id = card.getAttribute('data-id');
-      const name = card.getAttribute('data-name');
-      const price = parseInt(card.getAttribute('data-price'), 10);
-
-      const index = selectedServices.findIndex(s => s.id === id);
-      if (index >= 0) {
-        selectedServices.splice(index, 1);
-        card.classList.remove('selected');
-        btn.textContent = 'Seleccionar';
-      } else {
-        selectedServices.push({ id, name, price });
-        card.classList.add('selected');
-        btn.textContent = '✓ Seleccionado';
-      }
-
-      updateFloatingBar();
-    });
-  });
-
-  function updateFloatingBar() {
-    if (!floatingBar) return;
-    if (selectedServices.length > 0) {
-      const total = selectedServices.reduce((sum, item) => sum + item.price, 0);
-      countLabel.textContent = `${selectedServices.length} servicio${selectedServices.length > 1 ? 's' : ''} seleccionado${selectedServices.length > 1 ? 's' : ''}`;
-      totalLabel.textContent = `$${total.toLocaleString('es-CO')}`;
-      floatingBar.classList.add('visible');
-    } else {
-      floatingBar.classList.remove('visible');
-    }
+  if (!floatingBar) return;
+  if (servicioSeleccionadoHome && !esRolSinAgendamiento()) {
+    countLabel.textContent = `Servicio: ${servicioSeleccionadoHome.name}`;
+    totalLabel.textContent = `$${Number(servicioSeleccionadoHome.price || 0).toLocaleString('es-CO')}`;
+    floatingBar.classList.add('visible');
+  } else {
+    floatingBar.classList.remove('visible');
   }
+}
+
+function initServiceSelection() {
+  const btnNext = document.getElementById('cart-btn-next');
 
   if (btnNext) {
     btnNext.addEventListener('click', () => {
+      if (esRolSinAgendamiento()) {
+        alert('Solo los clientes pueden agendar citas.');
+        return;
+      }
       const user = localStorage.getItem('usuarioActivo');
       if (!user) {
         openModal('modal-login');
-      } else {
-        const agendaTab = document.querySelector('[data-target="section-agendar"]');
-        if (agendaTab) agendaTab.click();
+        return;
       }
+      if (servicioSeleccionadoHome && servicioSeleccionadoHome.id) {
+        window.location.href = `./cliente/agendar.html?servicio=${servicioSeleccionadoHome.id}`;
+        return;
+      }
+      const agendaTab = document.querySelector('[data-target="section-agendar"]');
+      if (agendaTab) agendaTab.click();
     });
   }
 }
@@ -235,42 +414,82 @@ function initModals() {
     });
   });
 
-  // Formulario de Registro (Conectado con Spring Boot /api/usuarios)
+  // Formulario de Registro Público (Conectado con Spring Boot /api/auth/registro)
   const formRegistro = document.getElementById('formRegistro');
   if (formRegistro) {
     formRegistro.addEventListener('submit', async (e) => {
       e.preventDefault();
 
+      const alertBox = document.getElementById('registro-modal-alert');
+      const mostrarAlertaModal = (tipo, texto) => {
+        if (alertBox) {
+          alertBox.className = `alert alert-${tipo} py-2 small`;
+          alertBox.textContent = texto;
+        } else {
+          alert(texto);
+        }
+      };
+
+      if (alertBox) alertBox.className = 'alert d-none py-2 small';
+
       const nombre = document.getElementById('regNombre')?.value.trim() || '';
       const apellido = document.getElementById('regApellido')?.value.trim() || '';
       const identification = document.getElementById('regDocumento')?.value.trim() || '';
       const correo = document.getElementById('regEmail')?.value.trim() || '';
-      const celular = document.getElementById('regCelular')?.value.trim() || '';
+      const user = document.getElementById('regUser')?.value.trim() || '';
       const password = document.getElementById('regPassword')?.value || '';
+      const passwordVerify = document.getElementById('regPasswordVerify')?.value || '';
+
+      if (!user || user.length < 3 || /\s/.test(user)) {
+        mostrarAlertaModal('danger', 'El campo Usuario debe tener al menos 3 caracteres y no contener espacios.');
+        return;
+      }
+
+      if (password.length < 4) {
+        mostrarAlertaModal('danger', 'La contraseña debe tener al menos 4 caracteres.');
+        return;
+      }
+
+      if (password !== passwordVerify) {
+        mostrarAlertaModal('danger', 'Las contraseñas no coinciden.');
+        return;
+      }
 
       const nuevoUsuario = {
         nombre: nombre,
         apellido: apellido,
         identification: identification,
         correo: correo,
-        user: correo.split('@')[0] || nombre.toLowerCase(),
-        password: password,
-        id_roles: 1 // 1 = Cliente por defecto
+        user: user,
+        password: password
       };
 
-      console.log('// CONEXIÓN BACKEND: Enviando usuario a http://localhost:8080/api/usuarios', nuevoUsuario);
+      const btnSubmit = formRegistro.querySelector('button[type="submit"]');
+      if (btnSubmit) {
+        btnSubmit.disabled = true;
+        btnSubmit.dataset.originalText = btnSubmit.innerHTML;
+        btnSubmit.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span> Registrando...';
+      }
 
       try {
         if (!window.UrbanLookAPI) {
           throw new Error('Cliente API no disponible.');
         }
-        await window.UrbanLookAPI.registrarUsuario(nuevoUsuario);
-        alert(`✅ ¡Cuenta creada exitosamente en la base de datos!\n\nBienvenido ${nombre} ${apellido}. Ahora puedes iniciar sesión.`);
+        await window.UrbanLookAPI.registrarClientePublico(nuevoUsuario);
+        formRegistro.reset();
+        alert(`✅ ¡Cuenta creada exitosamente!\n\nBienvenido ${nombre} ${apellido} (@${user}). Ahora puedes iniciar sesión con tu usuario o correo.`);
         closeModal('modal-registro');
         openModal('modal-login');
       } catch (err) {
-        console.error('[Error de registro]', err);
-        alert(`⚠️ No se pudo registrar la cuenta:\n\n${err.message}`);
+        console.error('[Error de registro]', err.message);
+        mostrarAlertaModal('danger', err.message || 'No se pudo registrar la cuenta.');
+      } finally {
+        if (btnSubmit) {
+          btnSubmit.disabled = false;
+          if (btnSubmit.dataset.originalText) {
+            btnSubmit.innerHTML = btnSubmit.dataset.originalText;
+          }
+        }
       }
     });
   }
@@ -306,17 +525,45 @@ function checkSessionStatus() {
   const userNameDisplay = document.getElementById('display-user-name');
   const userRoleBadge = document.getElementById('display-user-role');
   const panelAdminLink = document.getElementById('dropdown-link-admin');
+  const panelEmpleadoLink = document.getElementById('dropdown-link-empleado');
+  const agendarDropdownLink = document.getElementById('dropdown-link-agendar');
+  const navItemAgendar = document.getElementById('nav-item-agendar');
+  const heroBtnAgenda = document.getElementById('hero-btn-agenda');
+  const sectionAgendar = document.getElementById('section-agendar');
+  const floatingCartBar = document.getElementById('floating-cart-bar');
+
+  const ocultarAgendamiento = esRolSinAgendamiento();
+  if (agendarDropdownLink) agendarDropdownLink.style.display = ocultarAgendamiento ? 'none' : 'flex';
+  if (navItemAgendar) navItemAgendar.style.display = ocultarAgendamiento ? 'none' : '';
+  if (heroBtnAgenda) heroBtnAgenda.style.display = ocultarAgendamiento ? 'none' : '';
+  if (sectionAgendar && ocultarAgendamiento) {
+    sectionAgendar.classList.remove('active');
+    sectionAgendar.style.display = 'none';
+  }
+  if (floatingCartBar && ocultarAgendamiento) {
+    floatingCartBar.classList.remove('visible');
+    floatingCartBar.style.display = 'none';
+  }
+  if (ocultarAgendamiento) {
+    document.querySelectorAll('.btn-select-service, .js-btn-agendar-emp').forEach(btn => {
+      btn.style.display = 'none';
+    });
+  }
 
   if (userJson) {
     try {
       const user = JSON.parse(userJson);
+      const rol = (user.rol || 'CLIENTE').toUpperCase();
       if (btnLoginHeader) btnLoginHeader.style.display = 'none';
       if (userProfileDropdown) userProfileDropdown.style.display = 'flex';
       if (userNameDisplay) userNameDisplay.textContent = user.usuario || 'Usuario';
-      if (userRoleBadge) userRoleBadge.textContent = user.rol || 'CLIENTE';
+      if (userRoleBadge) userRoleBadge.textContent = rol;
 
       if (panelAdminLink) {
-        panelAdminLink.style.display = (user.rol === 'ADMIN' || user.rol === 'EMPLEADO') ? 'flex' : 'none';
+        panelAdminLink.style.display = rol === 'ADMIN' ? 'flex' : 'none';
+      }
+      if (panelEmpleadoLink) {
+        panelEmpleadoLink.style.display = rol === 'EMPLEADO' ? 'flex' : 'none';
       }
     } catch (err) {
       console.error(err);

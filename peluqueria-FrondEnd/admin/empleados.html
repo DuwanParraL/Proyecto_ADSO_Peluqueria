@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>URBAN LOOK - Gestión de Barberos y Personal</title>
+  <title>URBAN LOOK - Gestión de Empleados</title>
   <link rel="stylesheet" href="../Librerias/bootstrap/css/bootstrap.min.css">
   <link rel="stylesheet" href="../css/estilos.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
@@ -25,10 +25,17 @@
             <i class="bi bi-calendar2-check me-1"></i> Citas
           </a>
           <a class="nav-link active text-warning fw-bold" href="./empleados.html">
-            <i class="bi bi-people-fill me-1"></i> Empleados y Barberos
+            <i class="bi bi-people-fill me-1"></i> Empleados
           </a>
           <a class="nav-link text-light" href="./dias_libres.html">
             <i class="bi bi-calendar-x me-1"></i> Días Libres
+          </a>
+          <a class="nav-link text-light" href="./solicitudes.html">
+            <i class="bi bi-bell-fill me-1"></i> Solicitudes
+            <span id="badge-solicitudes-pendientes" class="badge bg-danger ms-1 d-none">0</span>
+          </a>
+          <a class="nav-link text-light" href="./cuentas.html">
+            <i class="bi bi-person-lines-fill me-1"></i> Cuentas Creadas
           </a>
           <a class="nav-link text-muted" href="../index.html">
             <i class="bi bi-house me-1"></i> Ver Sitio Web
@@ -46,12 +53,12 @@
   <div class="container-fluid px-4 my-4">
     <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
       <div>
-        <h2 class="fw-bold text-white mb-0">Gestión de Barberos y Empleados</h2>
+        <h2 class="fw-bold text-white mb-0">Gestión de Empleados</h2>
         <p class="text-muted small mb-0">Administra al personal de trabajo, nombres, habilidades, teléfonos y horarios</p>
       </div>
       <div class="d-flex gap-2">
         <button class="btn btn-gold btn-sm" onclick="abrirModalNuevoEmpleado()">
-          <i class="bi bi-person-plus-fill me-1"></i> Agregar Nuevo Barbero
+          <i class="bi bi-person-plus-fill me-1"></i> Agregar Nuevo Empleado
         </button>
         <button class="btn btn-outline-warning btn-sm" onclick="cargarEmpleados()">
           <i class="bi bi-arrow-clockwise me-1"></i> Actualizar
@@ -61,7 +68,7 @@
 
     <div class="card bg-black border border-secondary rounded-3 shadow">
       <div class="card-header bg-dark border-secondary d-flex justify-content-between align-items-center">
-        <span class="fw-bold text-warning"><i class="bi bi-people me-2"></i> Equipo de Profesionales</span>
+        <span class="fw-bold text-warning"><i class="bi bi-people me-2"></i> Lista de Empleados</span>
         <span class="text-muted small" id="total-empleados-badge">0 registrados</span>
       </div>
       <div class="table-responsive">
@@ -69,7 +76,7 @@
           <thead>
             <tr class="table-header-dark">
               <th>ID</th>
-              <th>Barbero / Nombre</th>
+              <th>Empleado / Nombre</th>
               <th>Habilidades y Especialidades</th>
               <th>Teléfono</th>
               <th>Horario Laboral</th>
@@ -95,7 +102,7 @@
     <div class="modal-dialog modal-dialog-centered modal-lg">
       <div class="modal-content bg-dark text-light border border-secondary">
         <div class="modal-header border-secondary">
-          <h5 class="modal-title text-warning fw-bold"><i class="bi bi-person-plus-fill me-2"></i>Registrar Nuevo Barbero / Empleado</h5>
+          <h5 class="modal-title text-warning fw-bold"><i class="bi bi-person-plus-fill me-2"></i>Registrar Nuevo Empleado</h5>
           <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
         </div>
 
@@ -104,7 +111,7 @@
           <ul class="nav nav-pills mb-3 border-bottom border-secondary pb-2" id="pills-tab" role="tablist">
             <li class="nav-item">
               <button class="nav-link active btn-sm text-uppercase fw-bold" id="tab-nuevo-personal" data-bs-toggle="pill" data-bs-target="#panel-nuevo-personal" type="button">
-                <i class="bi bi-person-plus me-1"></i> Registrar Persona y Barbero (Nuevo)
+                <i class="bi bi-person-plus me-1"></i> Registrar Nuevo Empleado
               </button>
             </li>
             <li class="nav-item">
@@ -141,7 +148,7 @@
 
                   <div class="col-12 col-md-6">
                     <label class="form-label text-warning small fw-bold">Nombre de Usuario (Para Iniciar Sesión)</label>
-                    <input type="text" id="nuevoEmpUser" class="form-control-dark" placeholder="camilo_barber" required>
+                    <input type="text" id="nuevoEmpUser" class="form-control-dark" placeholder="camilo_empleado" required>
                   </div>
                   <div class="col-12 col-md-6">
                     <label class="form-label text-warning small fw-bold">Contraseña de Acceso</label>
@@ -152,9 +159,11 @@
                     <label class="form-label text-warning small fw-bold">Teléfono de Contacto</label>
                     <input type="text" id="nuevoEmpTelefono" class="form-control-dark" placeholder="318 000 0000" required>
                   </div>
-                  <div class="col-12 col-md-6">
-                    <label class="form-label text-warning small fw-bold">Habilidades y Especialidades</label>
-                    <input type="text" id="nuevoEmpEspecialidades" class="form-control-dark" placeholder="Ej: Fade, Barba Spa, Visagismo" required>
+                  <div class="col-12">
+                    <label class="form-label text-warning small fw-bold">Servicios que realiza el Empleado</label>
+                    <div id="nuevoEmpServiciosCheckboxes" class="p-3 rounded border border-secondary bg-dark">
+                      <small class="text-muted">Cargando servicios activos...</small>
+                    </div>
                   </div>
 
                   <div class="col-6 col-md-3">
@@ -165,17 +174,25 @@
                     <label class="form-label text-warning small fw-bold">Hora Salida</label>
                     <input type="time" id="nuevoEmpHoraSalida" class="form-control-dark" value="18:00" required>
                   </div>
-                  <div class="col-12 col-md-6 d-flex align-items-center pt-3">
+                  <div class="col-6 col-md-3">
+                    <label class="form-label text-warning small fw-bold">Inicio Almuerzo</label>
+                    <input type="time" id="nuevoEmpAlmuerzoInicio" class="form-control-dark" value="12:00" required>
+                  </div>
+                  <div class="col-6 col-md-3">
+                    <label class="form-label text-warning small fw-bold">Fin Almuerzo</label>
+                    <input type="time" id="nuevoEmpAlmuerzoFin" class="form-control-dark" value="13:00" required>
+                  </div>
+                  <div class="col-12 d-flex align-items-center pt-1">
                     <div class="form-check">
                       <input class="form-check-input" type="checkbox" id="nuevoEmpActivo" checked>
-                      <label class="form-check-label text-light fw-bold" for="nuevoEmpActivo">Habilitar barbero como Activo</label>
+                      <label class="form-check-label text-light fw-bold" for="nuevoEmpActivo">Habilitar empleado como Activo</label>
                     </div>
                   </div>
 
                   <div class="col-12 text-end mt-4">
                     <button type="button" class="btn btn-secondary me-2" data-bs-dismiss="modal">Cancelar</button>
                     <button type="submit" id="btnGuardarNuevoBarbero" class="btn btn-gold">
-                      <i class="bi bi-check-circle-fill me-1"></i> Guardar Barbero
+                      <i class="bi bi-check-circle-fill me-1"></i> Guardar Empleado
                     </button>
                   </div>
                 </div>
@@ -195,25 +212,35 @@
                   </div>
 
                   <div class="col-12">
-                    <label class="form-label text-warning small fw-bold">Habilidades y Especialidades</label>
-                    <input type="text" id="vincularEspecialidades" class="form-control-dark" placeholder="Ej: Tijera, Texturas & Color" required>
+                    <label class="form-label text-warning small fw-bold">Servicios que realiza el Empleado</label>
+                    <div id="vincularServiciosCheckboxes" class="p-3 rounded border border-secondary bg-dark">
+                      <small class="text-muted">Cargando servicios activos...</small>
+                    </div>
                   </div>
-                  <div class="col-12 col-md-6">
+                  <div class="col-12 col-md-4">
                     <label class="form-label text-warning small fw-bold">Teléfono de Contacto</label>
                     <input type="text" id="vincularTelefono" class="form-control-dark" placeholder="318 000 0000" required>
                   </div>
-                  <div class="col-6 col-md-3">
-                    <label class="form-label text-warning small fw-bold">Hora Entrada</label>
+                  <div class="col-6 col-md-2">
+                    <label class="form-label text-warning small fw-bold">Entrada</label>
                     <input type="time" id="vincularHoraEntrada" class="form-control-dark" value="08:00" required>
                   </div>
-                  <div class="col-6 col-md-3">
-                    <label class="form-label text-warning small fw-bold">Hora Salida</label>
+                  <div class="col-6 col-md-2">
+                    <label class="form-label text-warning small fw-bold">Salida</label>
                     <input type="time" id="vincularHoraSalida" class="form-control-dark" value="18:00" required>
+                  </div>
+                  <div class="col-6 col-md-2">
+                    <label class="form-label text-warning small fw-bold">Inicio Almuerzo</label>
+                    <input type="time" id="vincularAlmuerzoInicio" class="form-control-dark" value="12:00" required>
+                  </div>
+                  <div class="col-6 col-md-2">
+                    <label class="form-label text-warning small fw-bold">Fin Almuerzo</label>
+                    <input type="time" id="vincularAlmuerzoFin" class="form-control-dark" value="13:00" required>
                   </div>
                   <div class="col-12">
                     <div class="form-check">
                       <input class="form-check-input" type="checkbox" id="vincularActivo" checked>
-                      <label class="form-check-label text-light fw-bold" for="vincularActivo">Habilitar barbero como Activo</label>
+                      <label class="form-check-label text-light fw-bold" for="vincularActivo">Habilitar empleado como Activo</label>
                     </div>
                   </div>
 
@@ -232,6 +259,68 @@
     </div>
   </div>
 
+  <!-- Modal Editar Empleado y sus Servicios -->
+  <div class="modal fade" id="modalEditarEmpleado" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <div class="modal-content bg-dark text-light border border-secondary">
+        <div class="modal-header border-secondary">
+          <h5 class="modal-title text-warning fw-bold"><i class="bi bi-pencil-square me-2"></i>Editar Empleado y Servicios</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <form id="formEditarEmpleado">
+          <div class="modal-body">
+            <div id="editar-empleado-alert" class="alert d-none py-2 small" role="alert"></div>
+            <input type="hidden" id="editEmpId">
+            <div class="mb-3">
+              <label class="form-label text-warning small fw-bold">Empleado</label>
+              <input type="text" id="editEmpNombre" class="form-control-dark text-muted" readonly>
+            </div>
+            <div class="mb-3">
+              <label class="form-label text-warning small fw-bold">Servicios asignados (catálogo activo)</label>
+              <div id="editarEmpServiciosCheckboxes" class="p-3 rounded border border-secondary bg-dark">
+                <small class="text-muted">Cargando servicios activos...</small>
+              </div>
+            </div>
+            <div class="row g-3">
+              <div class="col-12 col-md-4">
+                <label class="form-label text-warning small fw-bold">Teléfono</label>
+                <input type="text" id="editEmpTelefono" class="form-control-dark" placeholder="318 000 0000">
+              </div>
+              <div class="col-6 col-md-2">
+                <label class="form-label text-warning small fw-bold">Entrada</label>
+                <input type="time" id="editEmpHoraEntrada" class="form-control-dark" required>
+              </div>
+              <div class="col-6 col-md-2">
+                <label class="form-label text-warning small fw-bold">Salida</label>
+                <input type="time" id="editEmpHoraSalida" class="form-control-dark" required>
+              </div>
+              <div class="col-6 col-md-2">
+                <label class="form-label text-warning small fw-bold">Inicio Almuerzo</label>
+                <input type="time" id="editEmpAlmuerzoInicio" class="form-control-dark" value="12:00" required>
+              </div>
+              <div class="col-6 col-md-2">
+                <label class="form-label text-warning small fw-bold">Fin Almuerzo</label>
+                <input type="time" id="editEmpAlmuerzoFin" class="form-control-dark" value="13:00" required>
+              </div>
+              <div class="col-12">
+                <div class="form-check">
+                  <input class="form-check-input" type="checkbox" id="editEmpActivo">
+                  <label class="form-check-label text-light fw-bold" for="editEmpActivo">Empleado Activo</label>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer border-secondary">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+            <button type="submit" id="btnGuardarEditarEmpleado" class="btn btn-gold">
+              <i class="bi bi-check-circle-fill me-1"></i> Guardar Cambios
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
   <script src="../Librerias/bootstrap/js/bootstrap.bundle.min.js"></script>
   <script src="../JavaScript/api.js"></script>
   <script src="../JavaScript/auth.js"></script>
@@ -239,18 +328,78 @@
   <script>
     let usuariosRegistrados = [];
     let mapaUsuarios = {};
+    let empleadosCache = [];
+    let serviciosActivosCache = [];
 
-    document.addEventListener('DOMContentLoaded', () => {
+    document.addEventListener('DOMContentLoaded', async () => {
       if (!window.AdminModule || !window.AdminModule.verificarPermisosAdmin()) return;
 
-      cargarEmpleados();
+      await cargarServiciosCatalogo();
+      await cargarEmpleados();
+      if (window.AdminModule.cargarBadgeSolicitudesAdmin) {
+        window.AdminModule.cargarBadgeSolicitudesAdmin();
+      }
     });
 
+    async function cargarServiciosCatalogo() {
+      try {
+        serviciosActivosCache = await window.UrbanLookAPI.obtenerServiciosActivos() || [];
+      } catch (err) {
+        serviciosActivosCache = [];
+      }
+      renderizarCheckboxesServicios('nuevoEmpServiciosCheckboxes', 'js-nuevo-srv', []);
+      renderizarCheckboxesServicios('vincularServiciosCheckboxes', 'js-vincular-srv', []);
+    }
+
+    function renderizarCheckboxesServicios(containerId, claseCss, seleccionados = []) {
+      if (!window.UrbanLookServiciosUI) return;
+      window.UrbanLookServiciosUI.renderizarSelectorCheckboxes(containerId, serviciosActivosCache, {
+        seleccionadosIds: seleccionados,
+        claseCheckbox: claseCss
+      });
+    }
+
+    function obtenerIdsSeleccionados(containerId) {
+      if (!window.UrbanLookServiciosUI) return [];
+      return window.UrbanLookServiciosUI.obtenerSeleccionadosCheckboxes(containerId);
+    }
+
     function abrirModalNuevoEmpleado() {
+      const alertBox = document.getElementById('empleado-modal-alert');
+      if (alertBox) alertBox.className = 'alert d-none py-2 small';
+      document.getElementById('nuevoEmpAlmuerzoInicio').value = '12:00';
+      document.getElementById('nuevoEmpAlmuerzoFin').value = '13:00';
+      document.getElementById('vincularAlmuerzoInicio').value = '12:00';
+      document.getElementById('vincularAlmuerzoFin').value = '13:00';
+      renderizarCheckboxesServicios('nuevoEmpServiciosCheckboxes', 'js-nuevo-srv', []);
+      renderizarCheckboxesServicios('vincularServiciosCheckboxes', 'js-vincular-srv', []);
       const modalEl = document.getElementById('modalNuevoEmpleado');
       const modal = new bootstrap.Modal(modalEl);
       poblarSelectUsuariosExistentes();
       modal.show();
+    }
+
+    function abrirModalEditarEmpleado(idEmpleado) {
+      const emp = empleadosCache.find(e => e.id === idEmpleado);
+      if (!emp) return;
+
+      const alertBox = document.getElementById('editar-empleado-alert');
+      if (alertBox) alertBox.className = 'alert d-none py-2 small';
+
+      const usuario = mapaUsuarios[emp.idUsuario];
+      const nombreCompleto = emp.nombreCompleto || (usuario ? `${usuario.nombre} ${usuario.apellido}` : `Empleado #${emp.id}`);
+
+      document.getElementById('editEmpId').value = emp.id;
+      document.getElementById('editEmpNombre').value = nombreCompleto;
+      document.getElementById('editEmpTelefono').value = emp.telefono || '';
+      document.getElementById('editEmpHoraEntrada').value = formatearHoraSimple(emp.horaEntrada) !== '--:--' ? formatearHoraSimple(emp.horaEntrada) : '08:00';
+      document.getElementById('editEmpHoraSalida').value = formatearHoraSimple(emp.horaSalida) !== '--:--' ? formatearHoraSimple(emp.horaSalida) : '17:00';
+      document.getElementById('editEmpAlmuerzoInicio').value = formatearHoraSimple(emp.horaAlmuerzoInicio) !== '--:--' ? formatearHoraSimple(emp.horaAlmuerzoInicio) : '12:00';
+      document.getElementById('editEmpAlmuerzoFin').value = formatearHoraSimple(emp.horaAlmuerzoFin) !== '--:--' ? formatearHoraSimple(emp.horaAlmuerzoFin) : '13:00';
+      document.getElementById('editEmpActivo').checked = Boolean(emp.activo);
+
+      renderizarCheckboxesServicios('editarEmpServiciosCheckboxes', 'js-editar-srv', emp.serviciosIds || []);
+      new bootstrap.Modal(document.getElementById('modalEditarEmpleado')).show();
     }
 
     async function cargarEmpleados() {
@@ -265,29 +414,35 @@
           window.UrbanLookAPI.obtenerUsuarios().catch(() => [])
         ]);
 
+        empleadosCache = empleados || [];
         usuariosRegistrados = usuarios || [];
         mapaUsuarios = {};
         usuariosRegistrados.forEach(u => {
           mapaUsuarios[u.id] = u;
         });
 
-        if (!empleados || empleados.length === 0) {
-          tbody.innerHTML = `<tr><td colspan="7" class="text-center py-4 text-muted">No hay barberos registrados actualmente en la base de datos. Haz clic en "Agregar Nuevo Barbero".</td></tr>`;
+        if (!empleadosCache || empleadosCache.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="7" class="text-center py-4 text-muted">No hay empleados registrados actualmente en la base de datos. Haz clic en "Agregar Nuevo Empleado".</td></tr>`;
           if (badgeTotal) badgeTotal.textContent = '0 registrados';
           return;
         }
 
-        if (badgeTotal) badgeTotal.textContent = `${empleados.length} registrados`;
+        if (badgeTotal) badgeTotal.textContent = `${empleadosCache.length} registrados`;
         tbody.innerHTML = '';
 
-        empleados.forEach(emp => {
+        empleadosCache.forEach(emp => {
           const usuario = mapaUsuarios[emp.idUsuario];
-          const nombreCompleto = usuario 
+          const nombreCompleto = emp.nombreCompleto || (usuario 
             ? `${usuario.nombre} ${usuario.apellido}` 
-            : `Usuario #${emp.idUsuario}`;
+            : `Usuario #${emp.idUsuario}`);
           const detalleUsuario = usuario 
             ? `@${usuario.user} &bull; ${usuario.correo}` 
             : `ID de Sistema: ${emp.idUsuario}`;
+
+          const nombresServicios = (emp.servicios && emp.servicios.length > 0)
+            ? emp.servicios.map(s => s.nombre).join(', ')
+            : (emp.especialidades || '');
+          const tieneServiciosReales = emp.serviciosIds && emp.serviciosIds.length > 0;
 
           const tr = document.createElement('tr');
           const estadoBadge = emp.activo 
@@ -297,28 +452,37 @@
           tr.innerHTML = `
             <td class="cell-id">#${emp.id}</td>
             <td>
-              <div class="fw-bold text-white fs-6"><i class="bi bi-person-badge text-warning me-1"></i>${nombreCompleto}</div>
+              <div class="fw-bold text-white fs-6"><i class="bi bi-person-badge text-warning me-1"></i><span class="js-emp-nombre"></span></div>
               <small class="cell-subtext">${detalleUsuario}</small>
             </td>
             <td>
-              <span class="badge bg-dark border border-secondary text-warning">${emp.especialidades || 'General'}</span>
+              <span class="badge bg-dark border border-secondary text-warning js-emp-servicios"></span>
+              ${!tieneServiciosReales ? '<div class="small text-danger mt-1">Sin servicios vinculados en catálogo</div>' : ''}
             </td>
-            <td class="text-white">${emp.telefono || '-'}</td>
+            <td class="text-white js-emp-tel"></td>
             <td class="text-white">
               <i class="bi bi-clock me-1 text-warning"></i>${formatearHoraSimple(emp.horaEntrada)} - ${formatearHoraSimple(emp.horaSalida)}
+              <small class="cell-subtext d-block">Almuerzo: ${formatearHoraSimple(emp.horaAlmuerzoInicio) !== '--:--' ? formatearHoraSimple(emp.horaAlmuerzoInicio) : '12:00'} - ${formatearHoraSimple(emp.horaAlmuerzoFin) !== '--:--' ? formatearHoraSimple(emp.horaAlmuerzoFin) : '13:00'}</small>
             </td>
             <td>${estadoBadge}</td>
             <td class="text-end">
+              <button class="btn btn-sm btn-outline-info me-1" title="Editar Servicios y Datos" onclick="abrirModalEditarEmpleado(${emp.id})">
+                <i class="bi bi-pencil-fill"></i>
+              </button>
               <button class="btn btn-sm ${emp.activo ? 'btn-outline-warning' : 'btn-outline-success'} me-1" 
-                title="${emp.activo ? 'Desactivar Barbero' : 'Activar Barbero'}" 
-                onclick="alternarEstadoEmpleado(${emp.id}, ${!emp.activo}, ${emp.idUsuario}, '${emp.especialidades || ''}', '${emp.telefono || ''}', '${emp.horaEntrada}', '${emp.horaSalida}')">
+                title="${emp.activo ? 'Desactivar Empleado' : 'Activar Empleado'}" 
+                onclick="alternarEstadoEmpleado(${emp.id})">
                 <i class="bi ${emp.activo ? 'bi-pause-circle' : 'bi-play-circle'}"></i>
               </button>
-              <button class="btn btn-sm btn-outline-danger" title="Eliminar Barbero" onclick="eliminarEmpleado(${emp.id}, '${nombreCompleto}')">
+              <button class="btn btn-sm btn-outline-danger js-btn-del-emp" title="Eliminar Empleado">
                 <i class="bi bi-trash-fill"></i>
               </button>
             </td>
           `;
+          tr.querySelector('.js-emp-nombre').textContent = nombreCompleto;
+          tr.querySelector('.js-emp-servicios').textContent = nombresServicios || 'Sin servicios asignados';
+          tr.querySelector('.js-emp-tel').textContent = emp.telefono || '-';
+          tr.querySelector('.js-btn-del-emp').addEventListener('click', () => eliminarEmpleado(emp.id, nombreCompleto));
           tbody.appendChild(tr);
         });
       } catch (err) {
@@ -344,7 +508,7 @@
       });
     }
 
-    // FORMULARIO 1: REGISTRAR NUEVO PERSONAL Y BARBERO (EL ID SE GENERA Y ASIGNA SOLO)
+    // FORMULARIO 1: REGISTRAR NUEVO EMPLEADO (EL ID SE GENERA Y ASIGNA SOLO)
     document.getElementById('formNuevoBarberoCompleto').addEventListener('submit', async function(e) {
       e.preventDefault();
       const alertBox = document.getElementById('empleado-modal-alert');
@@ -358,44 +522,42 @@
       const user = document.getElementById('nuevoEmpUser').value.trim();
       const password = document.getElementById('nuevoEmpPassword').value;
       const telefono = document.getElementById('nuevoEmpTelefono').value.trim();
-      const especialidades = document.getElementById('nuevoEmpEspecialidades').value.trim();
+      const serviciosIds = obtenerIdsSeleccionados('nuevoEmpServiciosCheckboxes');
       const horaEntrada = document.getElementById('nuevoEmpHoraEntrada').value + ':00';
       const horaSalida = document.getElementById('nuevoEmpHoraSalida').value + ':00';
+      const horaAlmuerzoInicio = document.getElementById('nuevoEmpAlmuerzoInicio').value + ':00';
+      const horaAlmuerzoFin = document.getElementById('nuevoEmpAlmuerzoFin').value + ':00';
       const activo = document.getElementById('nuevoEmpActivo').checked;
+
+      if (serviciosIds.length === 0) {
+        alertBox.className = 'alert alert-warning py-2 small';
+        alertBox.textContent = 'Debes seleccionar al menos un servicio del catálogo para el empleado.';
+        return;
+      }
 
       btn.disabled = true;
       btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span> Registrando...';
 
       try {
-        // 1. Crear el usuario en la tabla usuarios con rol EMPLEADO (id_roles: 2)
-        const usuarioPayload = {
+        // Crear coherentemente usuario con rol EMPLEADO (id_roles: 2) y su perfil laboral en empleados
+        const cuentaEmpleadoPayload = {
           nombre: nombre,
           apellido: apellido,
           identification: documento,
           correo: correo,
           user: user,
           password: password,
-          id_roles: 2 // Rol EMPLEADO / BARBERO
-        };
-
-        const usuarioCreado = await window.UrbanLookAPI.registrarUsuario(usuarioPayload);
-        const nuevoIdUsuario = usuarioCreado.id;
-
-        if (!nuevoIdUsuario) {
-          throw new Error('No se pudo obtener el ID autogenerado para el nuevo usuario.');
-        }
-
-        // 2. Crear automáticamente el empleado vinculando el ID generado
-        const empleadoPayload = {
-          idUsuario: nuevoIdUsuario,
-          especialidades: especialidades,
+          id_roles: 2,
+          serviciosIds: serviciosIds,
           telefono: telefono,
           horaEntrada: horaEntrada,
           horaSalida: horaSalida,
+          horaAlmuerzoInicio: horaAlmuerzoInicio,
+          horaAlmuerzoFin: horaAlmuerzoFin,
           activo: activo
         };
 
-        await window.UrbanLookAPI.crearEmpleado(empleadoPayload);
+        await window.UrbanLookAPI.crearCuentaAdmin(cuentaEmpleadoPayload);
 
         // Cerrar modal y limpiar
         const modalEl = document.getElementById('modalNuevoEmpleado');
@@ -404,13 +566,13 @@
 
         document.getElementById('formNuevoBarberoCompleto').reset();
         await cargarEmpleados();
-        alert(`✅ ¡Barbero ${nombre} ${apellido} registrado exitosamente!\n\nSe ha creado su cuenta de usuario y su perfil de empleado con ID asignado automáticamente.`);
+        alert(`✅ ¡Empleado ${nombre} ${apellido} registrado exitosamente!\n\nSe ha creado su cuenta de usuario y su perfil de empleado con ID asignado automáticamente.`);
       } catch (err) {
         alertBox.className = 'alert alert-danger py-2 small';
-        alertBox.textContent = `Error al registrar barbero: ${err.message}`;
+        alertBox.textContent = `Error al registrar empleado: ${err.message}`;
       } finally {
         btn.disabled = false;
-        btn.innerHTML = '<i class="bi bi-check-circle-fill me-1"></i> Guardar Barbero';
+        btn.innerHTML = '<i class="bi bi-check-circle-fill me-1"></i> Guardar Empleado';
       }
     });
 
@@ -430,10 +592,17 @@
         return;
       }
 
-      const especialidades = document.getElementById('vincularEspecialidades').value.trim();
+      const serviciosIds = obtenerIdsSeleccionados('vincularServiciosCheckboxes');
+      if (serviciosIds.length === 0) {
+        alertBox.className = 'alert alert-warning py-2 small';
+        alertBox.textContent = 'Debes seleccionar al menos un servicio para el empleado.';
+        return;
+      }
       const telefono = document.getElementById('vincularTelefono').value.trim();
       const horaEntrada = document.getElementById('vincularHoraEntrada').value + ':00';
       const horaSalida = document.getElementById('vincularHoraSalida').value + ':00';
+      const horaAlmuerzoInicio = document.getElementById('vincularAlmuerzoInicio').value + ':00';
+      const horaAlmuerzoFin = document.getElementById('vincularAlmuerzoFin').value + ':00';
       const activo = document.getElementById('vincularActivo').checked;
 
       btn.disabled = true;
@@ -442,10 +611,12 @@
       try {
         const empleadoPayload = {
           idUsuario: idUsuario,
-          especialidades: especialidades,
+          serviciosIds: serviciosIds,
           telefono: telefono,
           horaEntrada: horaEntrada,
           horaSalida: horaSalida,
+          horaAlmuerzoInicio: horaAlmuerzoInicio,
+          horaAlmuerzoFin: horaAlmuerzoFin,
           activo: activo
         };
 
@@ -467,16 +638,55 @@
       }
     });
 
-    async function alternarEstadoEmpleado(id, nuevoEstado, idUsuario, especialidades, telefono, horaEntrada, horaSalida) {
+    // FORMULARIO 3: EDITAR EMPLEADO Y SUS SERVICIOS ASIGNADOS
+    document.getElementById('formEditarEmpleado').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      const alertBox = document.getElementById('editar-empleado-alert');
+      const btn = document.getElementById('btnGuardarEditarEmpleado');
+      alertBox.className = 'alert d-none py-2 small';
+
+      const id = parseInt(document.getElementById('editEmpId').value, 10);
+      const serviciosIds = obtenerIdsSeleccionados('editarEmpServiciosCheckboxes');
+      if (serviciosIds.length === 0) {
+        alertBox.className = 'alert alert-warning py-2 small';
+        alertBox.textContent = 'Debes seleccionar al menos un servicio del catálogo para el empleado.';
+        return;
+      }
+
+      const payload = {
+        id: id,
+        serviciosIds: serviciosIds,
+        telefono: document.getElementById('editEmpTelefono').value.trim(),
+        horaEntrada: document.getElementById('editEmpHoraEntrada').value + ':00',
+        horaSalida: document.getElementById('editEmpHoraSalida').value + ':00',
+        horaAlmuerzoInicio: document.getElementById('editEmpAlmuerzoInicio').value + ':00',
+        horaAlmuerzoFin: document.getElementById('editEmpAlmuerzoFin').value + ':00',
+        activo: document.getElementById('editEmpActivo').checked
+      };
+
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span> Guardando...';
+
+      try {
+        await window.UrbanLookAPI.actualizarEmpleado(id, payload);
+        bootstrap.Modal.getInstance(document.getElementById('modalEditarEmpleado'))?.hide();
+        await cargarEmpleados();
+      } catch (err) {
+        alertBox.className = 'alert alert-danger py-2 small';
+        alertBox.textContent = `Error al actualizar empleado: ${err.message}`;
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="bi bi-check-circle-fill me-1"></i> Guardar Cambios';
+      }
+    });
+
+    async function alternarEstadoEmpleado(id) {
+      const emp = empleadosCache.find(e => e.id === id);
+      if (!emp) return;
       try {
         const payload = {
           id: id,
-          idUsuario: idUsuario,
-          especialidades: especialidades,
-          telefono: telefono,
-          horaEntrada: horaEntrada.length === 5 ? horaEntrada + ':00' : horaEntrada,
-          horaSalida: horaSalida.length === 5 ? horaSalida + ':00' : horaSalida,
-          activo: nuevoEstado
+          activo: !emp.activo
         };
         await window.UrbanLookAPI.actualizarEmpleado(id, payload);
         await cargarEmpleados();
@@ -486,7 +696,7 @@
     }
 
     async function eliminarEmpleado(id, nombre) {
-      if (!confirm(`¿Estás seguro de eliminar al barbero "${nombre}" (#${id})?`)) return;
+      if (!confirm(`¿Estás seguro de eliminar al empleado "${nombre}" (#${id})?`)) return;
       try {
         await window.UrbanLookAPI.eliminarEmpleado(id);
         await cargarEmpleados();

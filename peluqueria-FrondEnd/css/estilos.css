@@ -982,3 +982,47 @@ a:hover {
     gap: 12px;
   }
 }
+
+/* =========================================================
+   BOTONES SELECCIONABLES DE HORARIOS DISPONIBLES
+   ========================================================= */
+.slot-group-title {
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  color: #f5be24;
+  margin-bottom: 8px;
+}
+
+.slot-time-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.slot-time-btn {
+  background: #181820;
+  color: #f8fafc;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 8px;
+  padding: 7px 12px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.slot-time-btn:hover {
+  border-color: var(--gold);
+  color: var(--gold);
+  background: rgba(229, 168, 0, 0.08);
+}
+
+.slot-time-btn.active {
+  background: var(--gold);
+  color: #111111;
+  border-color: var(--gold);
+  font-weight: 700;
+  box-shadow: 0 0 12px rgba(229, 168, 0, 0.35);
+}

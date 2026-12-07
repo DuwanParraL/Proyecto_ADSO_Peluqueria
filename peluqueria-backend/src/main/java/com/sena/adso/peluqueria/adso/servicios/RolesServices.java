@@ -39,5 +39,23 @@ public class RolesServices {
         repository.deleteById(id);
     }
 
+    /**
+     * Inicializa los 3 roles base del sistema si la tabla está vacía.
+     */
+    public void asegurarRolesBase() {
+        if (repository.count() > 0) {
+            return;
+        }
+        crearRolSiFalta("CLIENTE", "Usuario cliente de la peluquería");
+        crearRolSiFalta("EMPLEADO", "Empleado de la peluquería");
+        crearRolSiFalta("ADMIN", "Administrador general de la plataforma");
+    }
+
+    private void crearRolSiFalta(String nombre, String descripcion) {
+        RolesEntity rol = new RolesEntity();
+        rol.setNombre(nombre);
+        rol.setDescripcion(descripcion);
+        repository.save(rol);
+    }
 
 }

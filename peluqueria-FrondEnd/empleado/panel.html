@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>URBAN LOOK - Panel de Empleado</title>
+  <link rel="stylesheet" href="../Librerias/bootstrap/css/bootstrap.min.css">
+  <link rel="stylesheet" href="../css/estilos.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <style>
+    .calendario-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .calendario-dia-header {
+      text-align: center;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #f5be24;
+      padding: 6px 4px;
+      text-transform: uppercase;
+      background: #181820;
+      border-radius: 6px;
+    }
+    .calendario-celda {
+      min-height: 76px;
+      background: #121217;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 8px;
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .calendario-celda.vacia {
+      background: rgba(18, 18, 23, 0.35);
+      border-style: dashed;
+      border-color: rgba(255, 255, 255, 0.05);
+    }
+    .calendario-celda.hoy {
+      border-color: #e5a800;
+      box-shadow: 0 0 0 1px rgba(229, 168, 0, 0.4);
+    }
+    .calendario-celda.libre-aprobado {
+      background: rgba(25, 135, 84, 0.22);
+      border-color: rgba(25, 135, 84, 0.65);
+    }
+    .calendario-celda.libre-pendiente {
+      background: rgba(255, 193, 7, 0.18);
+      border-color: rgba(255, 193, 7, 0.65);
+    }
+    .calendario-celda.libre-rechazado {
+      background: rgba(220, 53, 69, 0.16);
+      border-color: rgba(220, 53, 69, 0.55);
+    }
+    .calendario-num {
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body class="bg-dark text-light">
+
+  <nav class="navbar navbar-expand-lg navbar-dark bg-black border-bottom border-secondary">
+    <div class="container-fluid px-4">
+      <a class="navbar-brand fw-bold" href="../index.html">
+        URBAN <span class="text-warning">LOOK</span>
+        <small class="fw-normal text-muted" style="font-size: 0.8rem;">| Panel de Empleado</small>
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#empleadoNavbar">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="empleadoNavbar">
+        <div class="navbar-nav me-auto">
+          <a class="nav-link active text-warning fw-bold" href="./panel.html">
+            <i class="bi bi-scissors me-1"></i> Mi Panel
+          </a>
+          <a class="nav-link text-light" href="../cliente/catalogo.html">
+            <i class="bi bi-grid-fill me-1"></i> Catálogo
+          </a>
+          <a class="nav-link text-muted" href="../index.html">
+            <i class="bi bi-house me-1"></i> Ver Sitio Web
+          </a>
+        </div>
+        <div class="d-flex align-items-center gap-3">
+          <span id="empleado-user-display" class="badge bg-warning text-dark px-3 py-2 fw-bold">EMPLEADO</span>
+          <button onclick="cerrarSesion()" class="btn btn-outline-danger btn-sm">
+            <i class="bi bi-box-arrow-right me-1"></i> Cerrar Sesión
+          </button>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container-fluid px-4 my-4">
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+      <div>
+        <h2 class="fw-bold text-white mb-0">Mi Espacio de Trabajo</h2>
+        <p class="text-muted small mb-0" id="empleado-subtitulo">Gestiona tus citas recibidas, horario laboral, días libres y solicitud de habilidades</p>
+      </div>
+      <button class="btn btn-outline-warning btn-sm" id="btn-refrescar-panel">
+        <i class="bi bi-arrow-clockwise me-1"></i> Actualizar Todo
+      </button>
+    </div>
+
+    <div id="empleado-alerta-global" class="alert d-none py-2 small" role="alert"></div>
+
+    <!-- Resumen de Horario y Perfil Laboral -->
+    <div class="row g-3 mb-4">
+      <div class="col-12 col-md-4">
+        <div class="card bg-black border border-secondary h-100">
+          <div class="card-body">
+            <div class="text-warning small fw-bold text-uppercase mb-1">
+              <i class="bi bi-clock-fill me-1"></i> Mi Horario de Trabajo
+            </div>
+            <div class="fs-4 fw-bold text-white" id="emp-horario-texto">--:-- a --:--</div>
+            <div class="small text-warning mt-1" id="emp-almuerzo-texto"><i class="bi bi-cup-hot-fill me-1"></i>Almuerzo: --:-- a --:--</div>
+            <small class="text-muted" id="emp-estado-texto">Consultando estado...</small>
+          </div>
+        </div>
+      </div>
+      <div class="col-12 col-md-4">
+        <div class="card bg-black border border-secondary h-100">
+          <div class="card-body">
+            <div class="text-warning small fw-bold text-uppercase mb-1">
+              <i class="bi bi-calendar2-check-fill me-1"></i> Citas Pendientes
+            </div>
+            <div class="fs-4 fw-bold text-white" id="emp-pendientes-count">0</div>
+            <small class="text-muted">Citas por aceptar o rechazar</small>
+          </div>
+        </div>
+      </div>
+      <div class="col-12 col-md-4">
+        <div class="card bg-black border border-secondary h-100">
+          <div class="card-body">
+            <div class="text-warning small fw-bold text-uppercase mb-1">
+              <i class="bi bi-stars me-1"></i> Servicios / Habilidades Vigentes
+            </div>
+            <div class="fw-bold text-light" id="emp-especialidades-actuales">Cargando...</div>
+            <small class="text-muted" id="emp-telefono-texto">Tel: -</small>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pestañas del Panel de Empleado -->
+    <ul class="nav nav-pills mb-3 gap-2" id="empleadoTabs" role="tablist">
+      <li class="nav-item" role="presentation">
+        <button class="nav-link active fw-bold" id="tab-citas-btn" data-bs-toggle="pill" data-bs-target="#pane-citas" type="button">
+          <i class="bi bi-calendar-check me-1"></i> Citas Recibidas
+        </button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link fw-bold" id="tab-dias-btn" data-bs-toggle="pill" data-bs-target="#pane-dias" type="button">
+          <i class="bi bi-calendar3 me-1"></i> Días Libres del Mes
+        </button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link fw-bold" id="tab-habilidades-btn" data-bs-toggle="pill" data-bs-target="#pane-habilidades" type="button">
+          <i class="bi bi-tools me-1"></i> Mis Servicios y Solicitudes
+        </button>
+      </li>
+    </ul>
+
+    <div class="tab-content">
+      <!-- 1. CITAS RECIBIDAS -->
+      <div class="tab-pane fade show active" id="pane-citas">
+        <div class="card bg-black border border-secondary rounded-3 shadow">
+          <div class="card-header bg-dark border-secondary d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <span class="fw-bold text-warning"><i class="bi bi-list-check me-2"></i> Mis Citas Recibidas</span>
+            <div class="d-flex align-items-center gap-2">
+              <select id="filtro-estado-citas-emp" class="form-select form-select-sm bg-dark text-light border-secondary" style="width: auto;">
+                <option value="TODAS">Todos los estados</option>
+                <option value="PENDIENTE">Pendientes</option>
+                <option value="ACEPTADA">Aceptadas</option>
+                <option value="EN ATENCION">En Atención</option>
+                <option value="COMPLETADA">Completadas</option>
+                <option value="RECHAZADA">Rechazadas</option>
+                <option value="CANCELADA">Canceladas</option>
+              </select>
+              <span class="text-muted small" id="emp-total-citas-count">0 citas</span>
+            </div>
+          </div>
+          <div class="table-responsive">
+            <table class="table table-dark table-hover align-middle mb-0">
+              <thead>
+                <tr class="table-header-dark">
+                  <th>ID</th>
+                  <th>Fecha</th>
+                  <th>Hora</th>
+                  <th>Cliente</th>
+                  <th>Servicio</th>
+                  <th>Observaciones</th>
+                  <th>Estado</th>
+                  <th class="text-end">Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="tabla-citas-empleado-body">
+                <tr>
+                  <td colspan="8" class="text-center py-4 text-muted">Cargando tus citas...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. DÍAS LIBRES EN EL MES -->
+      <div class="tab-pane fade" id="pane-dias">
+        <div class="row g-4">
+          <div class="col-12 col-lg-8">
+            <div class="card bg-black border border-secondary rounded-3 shadow">
+              <div class="card-header bg-dark border-secondary d-flex justify-content-between align-items-center flex-wrap gap-2">
+                <span class="fw-bold text-warning"><i class="bi bi-calendar3 me-2"></i> Calendario Mensual: <span id="cal-mes-titulo" class="text-white"></span></span>
+                <div class="btn-group btn-group-sm">
+                  <button type="button" class="btn btn-outline-warning" id="btn-cal-anterior"><i class="bi bi-chevron-left"></i></button>
+                  <button type="button" class="btn btn-outline-warning" id="btn-cal-hoy">Hoy</button>
+                  <button type="button" class="btn btn-outline-warning" id="btn-cal-siguiente"><i class="bi bi-chevron-right"></i></button>
+                </div>
+              </div>
+              <div class="card-body">
+                <div class="d-flex flex-wrap gap-3 mb-3 small">
+                  <span><span class="badge bg-success">&nbsp;</span> Día libre Aprobado</span>
+                  <span><span class="badge bg-warning text-dark">&nbsp;</span> Día libre Pendiente</span>
+                  <span><span class="badge bg-danger">&nbsp;</span> Rechazado</span>
+                  <span><span class="badge border border-warning text-warning">Hoy</span> Fecha actual</span>
+                </div>
+                <div class="calendario-grid mb-2">
+                  <div class="calendario-dia-header">Lun</div>
+                  <div class="calendario-dia-header">Mar</div>
+                  <div class="calendario-dia-header">Mié</div>
+                  <div class="calendario-dia-header">Jue</div>
+                  <div class="calendario-dia-header">Vie</div>
+                  <div class="calendario-dia-header">Sáb</div>
+                  <div class="calendario-dia-header">Dom</div>
+                </div>
+                <div id="calendario-dias-grid" class="calendario-grid"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-12 col-lg-4">
+            <div class="card bg-black border border-secondary rounded-3 shadow h-100">
+              <div class="card-header bg-dark border-secondary">
+                <span class="fw-bold text-warning"><i class="bi bi-calendar-x me-2"></i> Días Libres del Mes</span>
+              </div>
+              <div class="card-body" id="lista-dias-libres-mes">
+                <p class="text-muted small mb-0">Cargando días libres...</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. SERVICIOS / HABILIDADES Y SOLICITUD DE CAMBIOS -->
+      <div class="tab-pane fade" id="pane-habilidades">
+        <div class="row g-4">
+          <div class="col-12 col-lg-5">
+            <div class="card bg-black border border-secondary rounded-3 shadow">
+              <div class="card-header bg-dark border-secondary">
+                <span class="fw-bold text-warning"><i class="bi bi-pencil-square me-2"></i> Proponer Cambio de Servicios / Habilidades</span>
+              </div>
+              <div class="card-body">
+                <div class="alert alert-info py-2 small">
+                  <i class="bi bi-info-circle-fill me-1"></i>
+                  Al enviar un cambio, no se modifica tu perfil público de inmediato: se enviará una <strong>solicitud pendiente</strong> al administrador para su aprobación.
+                </div>
+
+                <div id="solicitud-cambio-alert" class="alert d-none py-2 small" role="alert"></div>
+
+                <form id="formSolicitudCambio">
+                  <div class="mb-3">
+                    <label class="form-label text-warning small fw-bold">Servicios Actuales Asignados</label>
+                    <input type="text" id="solHabilidadesActuales" class="form-control-dark text-muted" readonly>
+                  </div>
+
+                  <div class="mb-3">
+                    <label class="form-label text-warning small fw-bold">Selecciona los Servicios que deseas ofrecer</label>
+                    <div id="solCatalogoCheckboxes" class="p-3 rounded border border-secondary bg-dark">
+                      <small class="text-muted">Cargando servicios activos...</small>
+                    </div>
+                    <small class="text-muted">Marca todos los servicios que deseas que formen parte de tu perfil.</small>
+                  </div>
+
+                  <div class="mb-3">
+                    <label for="solMotivo" class="form-label text-warning small fw-bold">Motivo o justificación (opcional)</label>
+                    <input type="text" id="solMotivo" class="form-control-dark" maxlength="255" placeholder="Ej: Certificación completada en ritual facial">
+                  </div>
+
+                  <button type="submit" id="btnEnviarSolicitudCambio" class="btn btn-gold w-100">
+                    <i class="bi bi-send-check me-1"></i> Enviar Solicitud al Administrador
+                  </button>
+                </form>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-12 col-lg-7">
+            <div class="card bg-black border border-secondary rounded-3 shadow">
+              <div class="card-header bg-dark border-secondary d-flex justify-content-between align-items-center">
+                <span class="fw-bold text-warning"><i class="bi bi-clock-history me-2"></i> Historial de Mis Solicitudes</span>
+                <span class="text-muted small" id="total-mis-solicitudes">0 solicitudes</span>
+              </div>
+              <div class="table-responsive">
+                <table class="table table-dark table-hover align-middle mb-0">
+                  <thead>
+                    <tr class="table-header-dark">
+                      <th>Fecha</th>
+                      <th>Antes</th>
+                      <th>Propuesta</th>
+                      <th>Estado</th>
+                      <th>Comentario Admin</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tabla-mis-solicitudes-body">
+                    <tr>
+                      <td colspan="5" class="text-center py-4 text-muted">Cargando historial...</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="../Librerias/bootstrap/js/bootstrap.bundle.min.js"></script>
+  <script src="../JavaScript/api.js"></script>
+  <script src="../JavaScript/auth.js"></script>
+  <script src="../JavaScript/empleado.js"></script>
+</body>
+</html>
