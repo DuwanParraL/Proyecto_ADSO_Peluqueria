@@ -110,8 +110,7 @@ class CitasDisponibilidadServiceTest {
         List<Map<String, String>> bloques = (List<Map<String, String>>) resp.get("bloques");
         List<String> inicios = bloques.stream().map(b -> b.get("horaInicio")).toList();
 
-        // 08:00-08:45 y 08:15-09:00 caben antes de 09:00; 08:30 y 08:45 cruzan [09:00,09:15);
-        // 09:15-10:00 cabe justo hasta horaSalida=10:00; 09:30 pasaría de 10:00.
+      
         assertEquals(List.of("08:00", "08:15", "09:15"), inicios);
         assertEquals("09:15 - 10:00", bloques.get(2).get("etiqueta"));
         assertEquals("MANANA", bloques.get(2).get("periodo"));
